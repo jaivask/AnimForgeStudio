@@ -563,6 +563,10 @@
           class="ml-1 px-2 py-1 rounded-lg text-[11px] font-medium bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 transition">
           🔁 Loop
         </button>
+        <button id="pingpong-btn" onclick="togglePingPong()" title="Toggle Ping-Pong Playback (forward then reverse)"
+          class="px-2 py-1 rounded-lg text-[11px] font-medium bg-[#1a1f29] text-slate-400 border border-[#2a303c] transition">
+          ⇄ Ping-Pong
+        </button>
       </div>
 
       <div class="hidden sm:flex items-center gap-3">
@@ -782,6 +786,8 @@
       fps: 24,
       isPlaying: false,
       loop: true,
+      pingPong: false,
+      playDirection: 1,
       activeTool: 'select',
       autoKey: true,
       onionSkin: true,
@@ -2175,14 +2181,35 @@
       goToFrame(next);
     }
 
-    function toggleLoop() {
-      state.loop = !state.loop;
-      const btn = document.getElementById('loop-btn');
-      if (btn) {
-        btn.className = state.loop
+    function syncPlaybackModeButtons() {
+      const loopBtn = document.getElementById('loop-btn');
+      const ppBtn = document.getElementById('pingpong-btn');
+      if (loopBtn) {
+        loopBtn.className = state.loop
           ? 'ml-1 px-2 py-1 rounded-lg text-[11px] font-medium bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 transition'
           : 'ml-1 px-2 py-1 rounded-lg text-[11px] font-medium bg-[#1a1f29] text-slate-400 border border-[#2a303c] transition';
       }
+      if (ppBtn) {
+        ppBtn.className = state.pingPong
+          ? 'px-2 py-1 rounded-lg text-[11px] font-medium bg-purple-500/20 text-purple-300 border border-purple-500/40 transition'
+          : 'px-2 py-1 rounded-lg text-[11px] font-medium bg-[#1a1f29] text-slate-400 border border-[#2a303c] transition';
+      }
+    }
+
+    function toggleLoop() {
+      state.loop = !state.loop;
+      if (state.loop) state.pingPong = false;
+      state.playDirection = 1;
+      syncPlaybackModeButtons();
+      showToast(state.loop ? 'Loop ON' : 'Loop OFF');
+    }
+
+    function togglePingPong() {
+      state.pingPong = !state.pingPong;
+      if (state.pingPong) state.loop = false;
+      state.playDirection = 1;
+      syncPlaybackModeButtons();
+      showToast(state.pingPong ? 'Ping-Pong ON' : 'Ping-Pong OFF');
     }
 
     function changeFPS(val) {
@@ -2233,8 +2260,24 @@
         if (icon) icon.textContent = '⏸';
         if (text) text.textContent = 'Pause';
         startAudioPlaybackFromFrame(state.currentFrame);
+        state.playDirection = 1;
         playTimer = setInterval(() => {
-          if (state.currentFrame >= getTotalFrames()) {
+          const total = getTotalFrames();
+          if (total <= 1) {
+            goToFrame(1);
+            return;
+          }
+          if (state.pingPong) {
+            let next = state.currentFrame + state.playDirection;
+            if (next > total) {
+              state.playDirection = -1;
+              next = total - 1;
+            } else if (next < 1) {
+              state.playDirection = 1;
+              next = 2;
+            }
+            goToFrame(Math.max(1, Math.min(total, next)));
+          } else if (state.currentFrame >= total) {
             if (state.loop) {
               goToFrame(1);
               startAudioPlaybackFromFrame(1);
@@ -2249,6 +2292,7 @@
         if (icon) icon.textContent = '▶';
         if (text) text.textContent = 'Play';
         clearInterval(playTimer);
+        state.playDirection = 1;
         stopAudioPlayback();
         renderStage();
       }
