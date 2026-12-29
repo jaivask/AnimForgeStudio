@@ -45,7 +45,9 @@
       border: 2px solid #e0e7ff;
       transition: transform 0.1s;
     }
-    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
 
     .keyframe-diamond {
       width: 10px;
@@ -53,7 +55,17 @@
       transform: rotate(45deg);
       transition: transform 0.1s, background-color 0.15s;
     }
-    .keyframe-diamond:hover { transform: rotate(45deg) scale(1.25); }
+    .keyframe-diamond:hover {
+      transform: rotate(45deg) scale(1.25);
+    }
+
+    .tutorial-highlight {
+      position: relative;
+      z-index: 45 !important;
+      box-shadow: 0 0 0 3px #818cf8, 0 0 28px rgba(99, 102, 241, 0.75) !important;
+      border-radius: 10px;
+      transition: box-shadow 0.25s ease;
+    }
 
     #ctx-menu {
       position: fixed;
@@ -79,16 +91,30 @@
       text-align: left;
       transition: background 0.12s;
     }
-    .ctx-item:hover:not(:disabled) { background: rgba(99, 102, 241, 0.2); color: #ffffff; }
-    .ctx-item:disabled { opacity: 0.4; cursor: not-allowed; }
-    .ctx-sep { height: 1px; background: #242b3a; margin: 4px 6px; }
-    .ctx-label {
-      padding: 4px 10px;
-      font-size: 10px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #64748b;
+    .ctx-item:hover:not(:disabled) {
+      background: rgba(99, 102, 241, 0.2);
+      color: #ffffff;
+    }
+    .ctx-item:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .ctx-sep {
+      height: 1px;
+      background: #242b3a;
+      margin: 4px 6px;
+    }
+    .snap-carousel {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      gap: 12px;
+    }
+    .snap-carousel > * {
+      flex: 0 0 82%;
+      scroll-snap-align: center;
+      transition: opacity 0.2s ease, transform 0.2s ease;
     }
 
     #toolbar-tools {
@@ -143,11 +169,19 @@
       max-width: 240px;
       pointer-events: auto;
     }
+    .ctx-label {
+      padding: 4px 10px;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #64748b;
+    }
   </style>
 </head>
 <body class="h-screen w-screen flex flex-col">
 
-  <!-- Landing / Auth Gate -->
+  <!-- ==================== 0. LANDING / AUTH GATE ==================== -->
   <div id="landing-gate" class="fixed inset-0 z-[80] bg-[#0b0d11] overflow-y-auto flex flex-col">
     <nav class="w-full max-w-6xl mx-auto px-6 py-5 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
@@ -160,8 +194,12 @@
         <span class="font-bold text-base tracking-tight text-white">AnimForge <span class="text-indigo-400">Studio</span></span>
       </div>
       <div class="flex items-center gap-2.5">
-        <button onclick="openAuthModal('signin')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-[#171b24] transition">Sign In</button>
-        <button onclick="openAuthModal('signup')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/25 transition">Create Free Account</button>
+        <button onclick="openAuthModal('signin')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-[#171b24] transition">
+          Sign In
+        </button>
+        <button onclick="openAuthModal('signup')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/25 transition">
+          Create Free Account
+        </button>
       </div>
     </nav>
 
@@ -171,147 +209,333 @@
           <span class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span>
           Browser-Based 2D Animation Suite
         </div>
+
         <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.12]">
           Keyframe Motion + <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400">Frame-by-Frame</span> Cel Animation.
         </h1>
+
         <p class="text-sm sm:text-base text-slate-400 leading-relaxed max-w-xl">
-          Create smooth tweened motion graphics alongside hand-drawn cel effects, onion skinning, synced audio waveforms, and one-click video export.
+          Create smooth tweened motion graphics alongside hand-drawn cel effects, onion skinning, synced audio waveforms, and one-click video export—right in your browser.
         </p>
+
         <div class="flex flex-wrap items-center gap-3 pt-1">
-          <button onclick="openAuthModal('signup')" class="px-6 py-3 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-xl shadow-indigo-600/25 transition">Create Account to Start Editing →</button>
-          <button onclick="openAuthModal('signin')" class="px-5 py-3 rounded-xl text-sm font-semibold bg-[#161a23] text-slate-200 border border-[#2a3140] transition">I Already Have an Account</button>
+          <button onclick="openAuthModal('signup')" class="px-6 py-3 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white shadow-xl shadow-indigo-600/25 transition">
+            Create Account to Start Editing →
+          </button>
+          <button onclick="openAuthModal('signin')" class="px-5 py-3 rounded-xl text-sm font-semibold bg-[#161a23] hover:bg-[#1e2430] text-slate-200 border border-[#2a3140] transition">
+            I Already Have an Account
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4">
+          <div class="p-3.5 rounded-2xl bg-[#131720] border border-[#222836] space-y-1">
+            <div class="text-indigo-400 text-sm font-bold">◆ Keyframe Motion</div>
+            <p class="text-xs text-slate-400">Auto-key X/Y, scale, rotation & easing curves on a dope sheet.</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-[#131720] border border-[#222836] space-y-1">
+            <div class="text-pink-400 text-sm font-bold">✎ Cel Drawing</div>
+            <p class="text-xs text-slate-400">Hand-draw frame-by-frame with red/blue onion skinning.</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-[#131720] border border-[#222836] space-y-1">
+            <div class="text-emerald-400 text-sm font-bold">🎞️ Audio & Video</div>
+            <p class="text-xs text-slate-400">Upload audio tracks with live waveforms and export video.</p>
+          </div>
         </div>
       </div>
 
       <div class="lg:col-span-5">
         <div class="bg-[#141821] border border-[#283040] rounded-2xl p-6 shadow-2xl space-y-5">
           <div class="grid grid-cols-2 p-1 rounded-xl bg-[#0d1016] border border-[#222836] text-xs font-semibold">
-            <button id="gate-tab-signup" onclick="switchAuthTab('signup')" class="py-2 rounded-lg bg-indigo-600 text-white shadow transition">Create Account</button>
-            <button id="gate-tab-signin" onclick="switchAuthTab('signin')" class="py-2 rounded-lg text-slate-400 hover:text-white transition">Sign In</button>
+            <button id="gate-tab-signup" onclick="switchAuthTab('signup')" class="py-2 rounded-lg bg-indigo-600 text-white shadow transition">
+              Create Account
+            </button>
+            <button id="gate-tab-signin" onclick="switchAuthTab('signin')" class="py-2 rounded-lg text-slate-400 hover:text-white transition">
+              Sign In
+            </button>
           </div>
+
           <div>
             <h2 id="auth-form-title" class="text-lg font-bold text-white">Create your Studio Account</h2>
             <p id="auth-form-subtitle" class="text-xs text-slate-400 mt-0.5">Sign up to unlock the full 2D animation editor & save your workspace.</p>
           </div>
+
           <div id="auth-error-box" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-300 text-xs"></div>
+
           <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
             <div id="auth-name-group">
               <label class="text-[11px] font-medium text-slate-300 block mb-1">Creator Name</label>
-              <input id="auth-name" type="text" placeholder="e.g. Alex Rivera" class="w-full bg-[#0e1117] border border-[#2a3242] focus:border-indigo-500 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
+              <input id="auth-name" type="text" placeholder="e.g. Alex Rivera"
+                class="w-full bg-[#0e1117] border border-[#2a3242] focus:border-indigo-500 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
             </div>
+
             <div>
               <label class="text-[11px] font-medium text-slate-300 block mb-1">Email Address</label>
-              <input id="auth-email" type="email" required placeholder="you@studio.com" class="w-full bg-[#0e1117] border border-[#2a3242] focus:border-indigo-500 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
+              <input id="auth-email" type="email" required placeholder="you@studio.com"
+                class="w-full bg-[#0e1117] border border-[#2a3242] focus:border-indigo-500 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
             </div>
+
             <div>
               <label class="text-[11px] font-medium text-slate-300 block mb-1">Password</label>
-              <input id="auth-password" type="password" required minlength="6" placeholder="At least 6 characters" class="w-full bg-[#0e1117] border border-[#2a3242] focus:border-indigo-500 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
+              <input id="auth-password" type="password" required minlength="6" placeholder="At least 6 characters"
+                class="w-full bg-[#0e1117] border border-[#2a3242] focus:border-indigo-500 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
             </div>
-            <button id="auth-submit-btn" type="submit" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-bold shadow-lg shadow-indigo-600/25 transition">Create Account & Enter Studio</button>
-            <button id="google-signin-btn" type="button" onclick="handleGoogleSignIn()" class="w-full py-2.5 px-4 rounded-xl bg-[#0e1117] hover:bg-[#171c26] border border-[#2c3547] text-slate-100 text-xs font-semibold transition">Continue with Google</button>
+
+            <button id="auth-submit-btn" type="submit"
+              class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-bold shadow-lg shadow-indigo-600/25 transition">
+              Create Account & Enter Studio
+            </button>
+
+            <div class="relative flex items-center py-1">
+              <div class="flex-grow border-t border-[#262d3d]"></div>
+              <span class="px-2.5 text-[10px] uppercase tracking-wider text-slate-500">or</span>
+              <div class="flex-grow border-t border-[#262d3d]"></div>
+            </div>
+
+            <button id="google-signin-btn" type="button" onclick="handleGoogleSignIn()"
+              class="w-full py-2.5 px-4 rounded-xl bg-[#0e1117] hover:bg-[#171c26] border border-[#2c3547] text-slate-100 text-xs font-semibold flex items-center justify-center gap-2.5 transition">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.88z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.21v3.1C3.18 21.3 7.26 24 12 24z"/>
+                <path fill="#FBBC05" d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.62H1.21A11.98 11.98 0 0 0 0 12c0 1.94.46 3.77 1.21 5.38l4.07-3.1z"/>
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.26 0 3.18 2.7 1.21 6.62l4.07 3.1c.95-2.85 3.6-4.96 6.72-4.96z"/>
+              </svg>
+              <span>Continue with Google</span>
+            </button>
           </form>
+
+          <div class="pt-2 border-t border-[#222836] flex items-center justify-between text-[11px] text-slate-500">
+            <span>Editor locked until signed in</span>
+            <span class="text-emerald-400/90">● Cloud-Ready Auth</span>
+          </div>
         </div>
       </div>
     </main>
   </div>
 
-  <!-- Top Toolbar -->
+  <!-- ==================== 1. TOP TOOLBAR ==================== -->
   <header class="h-13 min-h-[52px] bg-[#14171d] border-b border-[#242933] px-3 flex items-center justify-between gap-2 z-20">
     <div class="flex items-center gap-2.5 shrink-0">
-      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center font-bold text-white">▶</div>
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+        <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
       <div>
         <div class="flex items-center gap-1.5">
           <span class="font-bold text-sm tracking-tight text-white">AnimForge</span>
           <span class="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Studio</span>
         </div>
-        <button id="active-project-label" onclick="renameActiveProject()" class="text-[10px] text-slate-400 hover:text-indigo-300 hidden sm:block truncate max-w-[160px] text-left underline decoration-dotted underline-offset-2">Untitled Project</button>
+        <button id="active-project-label" onclick="renameActiveProject()" title="Click to rename project" class="text-[10px] text-slate-400 hover:text-indigo-300 hidden sm:block truncate max-w-[160px] text-left underline decoration-dotted underline-offset-2 transition">Untitled Project</button>
       </div>
     </div>
 
-    <div id="toolbar-tools" class="flex items-center gap-1 bg-[#0d0f13] p-1 rounded-xl border border-[#232833] overflow-x-auto shrink-0 whitespace-nowrap">
-      <button id="tool-select" onclick="setTool('select')" class="tool-btn shrink-0 px-2 py-1 rounded-lg text-[11px] font-medium bg-indigo-600 text-white">↖ Select</button>
-      <button id="tool-brush" onclick="setTool('brush')" class="tool-btn shrink-0 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:bg-[#1c2029]">✎ Brush</button>
-      <button id="tool-eraser" onclick="setTool('eraser')" class="tool-btn shrink-0 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:bg-[#1c2029]">⌫ Eraser</button>
-      <button id="tool-line" onclick="setTool('line')" class="tool-btn shrink-0 px-1.5 py-1 rounded-lg text-[11px] text-slate-300 hover:bg-[#1c2029]">／</button>
-      <button id="tool-rect" onclick="setTool('rect')" class="tool-btn shrink-0 px-1.5 py-1 rounded-lg text-[11px] text-slate-300 hover:bg-[#1c2029]">□</button>
-      <button id="tool-ellipse" onclick="setTool('ellipse')" class="tool-btn shrink-0 px-1.5 py-1 rounded-lg text-[11px] text-slate-300 hover:bg-[#1c2029]">○</button>
-      <button id="tool-text" onclick="setTool('text')" class="tool-btn shrink-0 px-1.5 py-1 rounded-lg text-[11px] font-serif font-bold text-amber-200 hover:bg-[#1c2029]">A</button>
-      <button id="tool-stretch" onclick="setTool('stretch')" class="tool-btn shrink-0 px-2 py-1 rounded-lg text-[11px] text-slate-300 hover:bg-[#1c2029]">⤢ Stretch</button>
+    <div id="toolbar-tools" class="flex items-center gap-1 bg-[#0d0f13] p-1 rounded-xl border border-[#232833] overflow-x-auto shrink-0 whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <button id="tool-select" onclick="setTool('select')" title="Select & Transform Motion Layer (V)"
+        class="tool-btn shrink-0 whitespace-nowrap flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium transition bg-indigo-600 text-white shadow">
+        <span>↖</span><span class="hidden xl:inline">Select</span>
+      </button>
+      <button id="tool-brush" onclick="setTool('brush')" title="Frame-by-Frame Brush (B)"
+        class="tool-btn shrink-0 whitespace-nowrap flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:bg-[#1c2029] transition">
+        <span class="text-pink-400">✎</span><span class="hidden xl:inline">Brush</span>
+      </button>
+      <button id="tool-eraser" onclick="setTool('eraser')" title="Cel Eraser (E)"
+        class="tool-btn shrink-0 whitespace-nowrap flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:bg-[#1c2029] transition">
+        <span class="text-amber-400">⌫</span><span class="hidden xl:inline">Eraser</span>
+      </button>
+      <button id="tool-line" onclick="setTool('line')" title="Cel Line Shape (L)"
+        class="tool-btn shrink-0 whitespace-nowrap flex items-center gap-1 px-1.5 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:bg-[#1c2029] transition">
+        <span class="text-sky-400 font-mono-code">／</span>
+      </button>
+      <button id="tool-rect" onclick="setTool('rect')" title="Cel Rectangle Shape (R)"
+        class="tool-btn shrink-0 whitespace-nowrap flex items-center gap-1 px-1.5 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:bg-[#1c2029] transition">
+        <span class="w-2.5 h-2.5 rounded-xs border border-indigo-400 inline-block"></span>
+      </button>
+      <button id="tool-ellipse" onclick="setTool('ellipse')" title="Cel Ellipse Shape"
+        class="tool-btn shrink-0 whitespace-nowrap flex items-center gap-1 px-1.5 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:bg-[#1c2029] transition">
+        <span class="w-2.5 h-2.5 rounded-full border border-emerald-400 inline-block"></span>
+      </button>
+      <button id="tool-text" onclick="setTool('text')" title="Cel Text Box (A)"
+        class="tool-btn shrink-0 whitespace-nowrap flex items-center gap-1 px-1.5 py-1 rounded-lg text-[11px] font-serif font-bold text-amber-200 hover:bg-[#1c2029] transition">
+        <span>A</span>
+      </button>
+      <button id="tool-stretch" onclick="setTool('stretch')" title="Stretch Box"
+        class="tool-btn shrink-0 whitespace-nowrap flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:bg-[#1c2029] transition">
+        <span class="text-amber-300">⤢</span><span class="hidden 2xl:inline">Stretch</span>
+      </button>
+
       <div class="h-4 w-[1px] bg-[#252a35] mx-0.5 shrink-0"></div>
-      <button onclick="addMotionLayer('rect')" class="shrink-0 px-1.5 py-1 rounded-lg text-[11px] text-slate-300 hover:bg-[#1c2029]">□+</button>
-      <button onclick="addMotionLayer('circle')" class="shrink-0 px-1.5 py-1 rounded-lg text-[11px] text-slate-300 hover:bg-[#1c2029]">○+</button>
-      <button onclick="addMotionLayer('text')" class="shrink-0 px-1.5 py-1 rounded-lg text-[11px] text-sky-400 hover:bg-[#1c2029]">T+</button>
-      <button onclick="addCelLayer()" class="shrink-0 px-2 py-1 rounded-lg text-[11px] bg-pink-500/15 text-pink-300 border border-pink-500/30">+Cel</button>
-      <button onclick="triggerAudioUpload()" class="shrink-0 px-2 py-1 rounded-lg text-[11px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">+Audio</button>
+
+      <button onclick="addMotionLayer('rect')" title="Add Motion Rectangle"
+        class="shrink-0 whitespace-nowrap flex items-center gap-1 px-1.5 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:bg-[#1c2029] hover:text-white transition">
+        <span class="w-2.5 h-2.5 rounded-xs border border-indigo-400 inline-block"></span><span>+</span>
+      </button>
+      <button onclick="addMotionLayer('circle')" title="Add Motion Circle"
+        class="shrink-0 whitespace-nowrap flex items-center gap-1 px-1.5 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:bg-[#1c2029] hover:text-white transition">
+        <span class="w-2.5 h-2.5 rounded-full border border-emerald-400 inline-block"></span><span>+</span>
+      </button>
+      <button onclick="addMotionLayer('text')" title="Add Motion Text"
+        class="shrink-0 whitespace-nowrap flex items-center gap-1 px-1.5 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:bg-[#1c2029] hover:text-white transition">
+        <span class="font-bold text-sky-400">T+</span>
+      </button>
+      <button onclick="addCelLayer()" title="Add Cel Layer"
+        class="shrink-0 whitespace-nowrap flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium bg-pink-500/15 text-pink-300 border border-pink-500/30 hover:bg-pink-500/25 transition">
+        <span>✎</span><span class="hidden xl:inline">+Cel</span>
+      </button>
+      <button onclick="triggerAudioUpload()" title="Upload Audio Track"
+        class="shrink-0 whitespace-nowrap flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition">
+        <span>♪</span><span class="hidden xl:inline">+Audio</span>
+      </button>
       <input id="audio-file-input" type="file" accept=".mp3,.wav,.ogg,.m4a,audio/*" class="hidden" onchange="handleAudioFileSelected(event)" />
     </div>
 
     <div class="flex items-center gap-2 shrink-0">
-      <div id="brush-controls" class="hidden 2xl:flex items-center gap-2 bg-[#1b1f27] px-2.5 py-1 rounded-lg border border-[#2a303c] relative">
-        <button id="color-wheel-toggle" onclick="toggleColorWheelPopover()" class="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#232936] text-[11px] text-slate-100">
-          <span id="color-wheel-chip" class="w-3.5 h-3.5 rounded-full border border-white/50" style="background:#38bdf8;"></span>
+      <div id="brush-controls" class="hidden 2xl:flex items-center gap-2 bg-[#1b1f27] px-2.5 py-1 rounded-lg border border-[#2a303c] shrink-0 relative">
+        <button id="color-wheel-toggle" onclick="toggleColorWheelPopover()" title="Procreate-style Color Wheel"
+          class="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#232936] hover:bg-[#2d3546] border border-[#364054] text-[11px] font-medium text-slate-100 transition">
+          <span id="color-wheel-chip" class="w-3.5 h-3.5 rounded-full border border-white/50 shadow-inner" style="background:#38bdf8;"></span>
           <span>Wheel</span>
         </button>
-        <input id="brush-color" type="color" value="#38bdf8" oninput="state.brushColor=this.value" class="w-5 h-5 rounded cursor-pointer bg-transparent border-0 p-0" />
-        <input id="brush-size" type="range" min="1" max="40" value="7" oninput="state.brushSize=+this.value;document.getElementById('brush-size-label').textContent=this.value" class="w-14" />
-        <span id="brush-size-label" class="font-mono-code text-[10px] w-4 text-slate-400">7</span>
-        <button id="onion-skin-btn" onclick="toggleOnionSkin()" class="px-2 py-0.5 rounded text-[11px] bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">Onion (O)</button>
-        <button onclick="undoCelStroke()" class="px-1.5 py-0.5 rounded text-[11px] text-slate-300 hover:bg-[#272e3d]">↶</button>
-        <button onclick="redoCelStroke()" class="px-1.5 py-0.5 rounded text-[11px] text-slate-300 hover:bg-[#272e3d]">↷</button>
+        <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer" title="Brush Color (1-8 for quick swatches)">
+          <span>Ink</span>
+          <input id="brush-color" type="color" value="#38bdf8" oninput="state.brushColor=this.value" class="w-5 h-5 rounded cursor-pointer bg-transparent border-0 p-0" />
+        </label>
+        <div class="flex items-center gap-1" title="Quick Ink Swatches (Keys 1–8)">
+          <button onclick="selectBrushSwatch(0)" class="w-3.5 h-3.5 rounded-full bg-[#38bdf8] border border-white/30" title="1: Sky"></button>
+          <button onclick="selectBrushSwatch(1)" class="w-3.5 h-3.5 rounded-full bg-[#f472b6] border border-white/30" title="2: Pink"></button>
+          <button onclick="selectBrushSwatch(2)" class="w-3.5 h-3.5 rounded-full bg-[#34d399] border border-white/30" title="3: Mint"></button>
+          <button onclick="selectBrushSwatch(3)" class="w-3.5 h-3.5 rounded-full bg-[#fbbf24] border border-white/30" title="4: Gold"></button>
+          <button onclick="selectBrushSwatch(4)" class="w-3.5 h-3.5 rounded-full bg-[#a78bfa] border border-white/30" title="5: Violet"></button>
+          <button onclick="selectBrushSwatch(5)" class="w-3.5 h-3.5 rounded-full bg-[#f87171] border border-white/30" title="6: Coral"></button>
+          <button onclick="selectBrushSwatch(6)" class="w-3.5 h-3.5 rounded-full bg-[#ffffff] border border-white/30" title="7: White"></button>
+          <button onclick="selectBrushSwatch(7)" class="w-3.5 h-3.5 rounded-full bg-[#0f172a] border border-white/30" title="8: Ink Black"></button>
+        </div>
+        <div class="h-4 w-[1px] bg-[#2e3543]"></div>
+        <label class="flex items-center gap-1.5 text-[11px] text-slate-300" title="Brush Size">
+          <span>Size</span>
+          <input id="brush-size" type="range" min="1" max="40" value="7" oninput="state.brushSize=+this.value;document.getElementById('brush-size-label').textContent=this.value" class="w-14" />
+          <span id="brush-size-label" class="font-mono-code text-[10px] w-4 text-slate-400">7</span>
+        </label>
+        <div class="h-4 w-[1px] bg-[#2e3543]"></div>
+        <button id="onion-skin-btn" onclick="toggleOnionSkin()" title="Toggle Onion Skinning (O)"
+          class="flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 transition">
+          <span>Onion (O)</span>
+        </button>
+        <div class="h-4 w-[1px] bg-[#2e3543]"></div>
+        <button onclick="undoCelStroke()" title="Undo Stroke (Ctrl+Z)" class="px-1.5 py-0.5 rounded text-[11px] text-slate-300 hover:bg-[#272e3d]">↶</button>
+        <button onclick="redoCelStroke()" title="Redo Stroke (Ctrl+Y)" class="px-1.5 py-0.5 rounded text-[11px] text-slate-300 hover:bg-[#272e3d]">↷</button>
       </div>
-      <button id="auto-key-btn" onclick="toggleAutoKey()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-rose-500/20 text-rose-300 border border-rose-500/40">Auto-Key</button>
-      <button onclick="openTutorial(0)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/35">Tutorial</button>
-      <button onclick="openExportModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-indigo-600 to-purple-600 text-white">Export</button>
-      <button onclick="openProjectsModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/35">📁 Projects</button>
-      <button onclick="saveProjectToCloud()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">☁ Save</button>
+
+      <button id="auto-key-btn" onclick="toggleAutoKey()" title="Auto-Keyframe: Automatically inserts a keyframe when moving/scaling a Motion Layer"
+        class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-rose-500/20 text-rose-300 border border-rose-500/40 transition">
+        <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+        <span class="hidden lg:inline">Auto-Key</span>
+      </button>
+
+      <button id="tutorial-header-btn" onclick="openTutorial(0)" title="Interactive Step-by-Step Tutorial Guide"
+        class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 transition">
+        <span>Tutorial</span>
+      </button>
+
+      <button id="export-header-btn" onclick="openExportModal()"
+        class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white shadow-md shadow-indigo-600/20 transition">
+        <span>Export</span>
+      </button>
+
+      <button id="projects-btn" onclick="openProjectsModal()" title="Manage & Switch Projects in Firestore"
+        class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 transition">
+        <span>📁 Projects</span>
+      </button>
+
+      <button id="cloud-save-btn" onclick="saveProjectToCloud()" title="Save current project to Cloud Firestore"
+        class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 transition">
+        <span>☁ Save</span>
+      </button>
+
       <div class="flex items-center gap-1.5 pl-1.5 border-l border-[#262c38]">
-        <span id="user-avatar-badge" class="w-5 h-5 rounded-full bg-indigo-500/30 text-indigo-300 font-bold text-[10px] flex items-center justify-center">U</span>
-        <span id="user-display-name" class="text-[11px] text-slate-200 hidden md:inline">Creator</span>
-        <button onclick="signOutUser()" class="px-2 py-1.5 rounded-lg text-[11px] text-slate-400 hover:text-rose-300">Sign Out</button>
+        <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[#1b2029] border border-[#2a3140]" title="Signed-in Creator Account">
+          <span id="user-avatar-badge" class="w-5 h-5 rounded-full bg-indigo-500/30 text-indigo-300 font-bold text-[10px] flex items-center justify-center">U</span>
+          <span id="user-display-name" class="text-[11px] font-medium text-slate-200 max-w-[84px] truncate hidden md:inline">Creator</span>
+        </div>
+        <button onclick="signOutUser()" title="Sign Out"
+          class="px-2 py-1.5 rounded-lg text-[11px] font-medium text-slate-400 hover:text-rose-300 hover:bg-rose-500/15 transition">
+          Sign Out
+        </button>
       </div>
     </div>
   </header>
 
-  <!-- Main Workspace -->
+  <!-- ==================== MAIN WORKSPACE AREA ==================== -->
   <div class="flex-1 flex min-h-0 overflow-hidden">
+
+    <!-- 2. LEFT PANEL (LAYERS) -->
     <aside id="panel-layers" class="w-60 lg:w-64 bg-[#13161c] border-r border-[#242933] flex flex-col shrink-0">
       <div class="p-2.5 border-b border-[#242933] flex items-center justify-between">
         <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Layers & Stack</span>
         <div class="flex items-center gap-1">
-          <button onclick="moveLayerOrder(-1)" class="p-1 rounded hover:bg-[#222733] text-xs">↑</button>
-          <button onclick="moveLayerOrder(1)" class="p-1 rounded hover:bg-[#222733] text-xs">↓</button>
-          <button onclick="deleteSelectedLayer()" class="p-1 rounded hover:bg-rose-500/20 text-rose-400 text-xs">✕</button>
+          <button onclick="moveLayerOrder(-1)" title="Move Layer Up" class="p-1 rounded hover:bg-[#222733] text-slate-400 hover:text-white text-xs">↑</button>
+          <button onclick="moveLayerOrder(1)" title="Move Layer Down" class="p-1 rounded hover:bg-[#222733] text-slate-400 hover:text-white text-xs">↓</button>
+          <button onclick="deleteSelectedLayer()" title="Delete Selected Layer" class="p-1 rounded hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 text-xs">✕</button>
         </div>
       </div>
+
       <div id="layer-list" class="flex-1 overflow-y-auto p-2 space-y-1.5"></div>
+
       <div class="p-2 border-t border-[#242933] bg-[#101318] grid grid-cols-2 gap-1.5 text-[11px]">
-        <button onclick="addMotionLayer('circle')" class="py-1.5 px-2 rounded-lg bg-[#1b202b] text-indigo-300 font-medium">◆ + Motion</button>
-        <button onclick="addCelLayer()" class="py-1.5 px-2 rounded-lg bg-[#1b202b] text-pink-300 font-medium">✎ + Cel Draw</button>
+        <button onclick="addMotionLayer('circle')" class="py-1.5 px-2 rounded-lg bg-[#1b202b] hover:bg-[#252c3b] text-indigo-300 font-medium flex items-center justify-center gap-1 transition">
+          <span>◆ + Motion</span>
+        </button>
+        <button onclick="addCelLayer()" class="py-1.5 px-2 rounded-lg bg-[#1b202b] hover:bg-[#252c3b] text-pink-300 font-medium flex items-center justify-center gap-1 transition">
+          <span>✎ + Cel Draw</span>
+        </button>
       </div>
     </aside>
 
+    <!-- 3. CENTER STAGE -->
     <main id="stage-container" class="flex-1 stage-workspace relative flex items-center justify-center p-4 overflow-hidden">
-      <div id="welcome-banner" class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 z-30 bg-[#161b24]/95 border border-indigo-500/40 rounded-2xl px-4 py-2.5 shadow-2xl flex items-center gap-3 max-w-lg w-[92%]">
-        <div class="flex-1 text-xs text-slate-300">New to AnimForge? Take the 60-second tour.</div>
-        <button onclick="openTutorial(0); dismissWelcomeBanner();" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold">Start Tour</button>
-        <button onclick="dismissWelcomeBanner()" class="text-slate-400 hover:text-white text-xs px-1">✕</button>
+      <div id="welcome-banner" class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 z-30 bg-[#161b24]/95 backdrop-blur-md border border-indigo-500/40 rounded-2xl px-4 py-2.5 shadow-2xl flex items-center gap-3 max-w-lg w-[92%]">
+        <div class="w-8 h-8 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center shrink-0 text-sm font-bold">✦</div>
+        <div class="flex-1 min-w-0">
+          <div class="text-xs font-semibold text-white">New to AnimForge Studio?</div>
+          <div class="text-[11px] text-slate-400 truncate">Learn Keyframe Motion + Frame-by-Frame Cel Drawing in 60 seconds.</div>
+        </div>
+        <button onclick="openTutorial(0); dismissWelcomeBanner();" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shrink-0 transition">
+          Start Tour
+        </button>
+        <button onclick="dismissWelcomeBanner()" title="Dismiss" class="text-slate-400 hover:text-white text-xs px-1">✕</button>
       </div>
-      <div id="stage-badge" class="absolute top-3 left-3 z-10 flex items-center gap-2 px-3 py-1 rounded-full bg-[#151921]/90 border border-[#29303d] text-[11px] text-slate-300">
+
+      <div id="stage-badge" class="absolute top-3 left-3 z-10 flex items-center gap-2 px-3 py-1 rounded-full bg-[#151921]/90 backdrop-blur border border-[#29303d] text-[11px] text-slate-300 shadow-lg">
         <span id="stage-mode-dot" class="w-2 h-2 rounded-full bg-indigo-400"></span>
         <span id="stage-mode-text">Motion Mode: Drag object on stage</span>
       </div>
-      <div class="absolute top-3 right-3 z-10 flex items-center gap-1.5 bg-[#151921]/90 px-2.5 py-1 rounded-full border border-[#29303d] text-[11px] text-slate-300">
-        <label class="flex items-center gap-1 cursor-pointer">
+
+      <div class="absolute top-3 right-3 z-10 flex items-center gap-1.5 bg-[#151921]/90 backdrop-blur px-2.5 py-1 rounded-full border border-[#29303d] text-[11px] text-slate-300 shadow-lg">
+        <label class="flex items-center gap-1 cursor-pointer" title="Stage Background Color">
           <span class="text-slate-400">BG</span>
           <input id="stage-bg-color" type="color" value="#161922" onchange="updateStageBg(this.value)" class="w-4 h-4 rounded cursor-pointer bg-transparent border-0 p-0" />
         </label>
+        <span class="text-slate-600">|</span>
         <span class="font-mono-code text-slate-400">1280×720</span>
       </div>
+
       <div id="canvas-wrapper" class="relative shadow-2xl shadow-black/80 rounded-lg overflow-hidden border border-[#2e3545] bg-[#161922]" style="aspect-ratio: 16/9;">
         <canvas id="main-canvas" width="1280" height="720" class="w-full h-full block cursor-crosshair"></canvas>
       </div>
+
+      <div id="paint-swatch-dock" class="absolute bottom-3 left-3 z-10 hidden sm:flex items-center gap-1 px-2 py-1 rounded-lg bg-[#c0c6d0] text-slate-900 border border-[#7c8594] shadow-lg" title="Classic Paint Swatches">
+        <button onclick="selectBrushSwatch(7)" class="w-4 h-4 bg-[#0f172a] border border-black/40"></button>
+        <button onclick="selectBrushSwatch(5)" class="w-4 h-4 bg-[#f87171] border border-black/40"></button>
+        <button onclick="selectBrushSwatch(3)" class="w-4 h-4 bg-[#fbbf24] border border-black/40"></button>
+        <button onclick="selectBrushSwatch(2)" class="w-4 h-4 bg-[#34d399] border border-black/40"></button>
+        <button onclick="selectBrushSwatch(0)" class="w-4 h-4 bg-[#38bdf8] border border-black/40"></button>
+        <button onclick="selectBrushSwatch(4)" class="w-4 h-4 bg-[#a78bfa] border border-black/40"></button>
+        <button onclick="selectBrushSwatch(1)" class="w-4 h-4 bg-[#f472b6] border border-black/40"></button>
+        <button onclick="selectBrushSwatch(6)" class="w-4 h-4 bg-[#ffffff] border border-black/40"></button>
+      </div>
     </main>
 
+    <!-- 4. RIGHT PANEL (INSPECTOR) -->
     <aside id="panel-inspector" class="w-64 lg:w-72 bg-[#13161c] border-l border-[#242933] flex flex-col shrink-0 overflow-y-auto">
       <div class="p-2.5 border-b border-[#242933] flex items-center justify-between">
         <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Inspector</span>
@@ -321,124 +545,229 @@
     </aside>
   </div>
 
-  <!-- Timeline -->
+  <!-- ==================== 5. BOTTOM PANEL (TIMELINE) ==================== -->
   <section id="panel-timeline" class="h-60 min-h-[225px] bg-[#11141a] border-t border-[#242933] flex flex-col shrink-0 z-20">
     <div class="h-10 bg-[#151921] border-b border-[#242933] px-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-1.5">
-        <button onclick="goToFrame(1)" class="p-1.5 rounded-lg hover:bg-[#232936] text-xs">⏮</button>
-        <button onclick="stepFrame(-1)" class="p-1.5 rounded-lg hover:bg-[#232936] text-xs">◀</button>
-        <button id="play-btn" onclick="togglePlay()" class="px-3 py-1 rounded-lg bg-indigo-600 text-white text-xs font-semibold flex items-center gap-1.5">
-          <span id="play-icon">▶</span><span id="play-text">Play</span>
+        <button onclick="goToFrame(1)" title="First Frame" class="p-1.5 rounded-lg hover:bg-[#232936] text-slate-300 text-xs">⏮</button>
+        <button onclick="stepFrame(-1)" title="Previous Frame (,)" class="p-1.5 rounded-lg hover:bg-[#232936] text-slate-300 text-xs">◀</button>
+        <button id="play-btn" onclick="togglePlay()" title="Play / Pause (Space)"
+          class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow transition">
+          <span id="play-icon">▶</span>
+          <span id="play-text">Play</span>
         </button>
-        <button onclick="stepFrame(1)" class="p-1.5 rounded-lg hover:bg-[#232936] text-xs">▶</button>
-        <button onclick="goToFrame(TOTAL_FRAMES)" class="p-1.5 rounded-lg hover:bg-[#232936] text-xs">⏭</button>
-        <button id="loop-btn" onclick="toggleLoop()" class="ml-1 px-2 py-1 rounded-lg text-[11px] bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">🔁 Loop</button>
+        <button onclick="stepFrame(1)" title="Next Frame (.)" class="p-1.5 rounded-lg hover:bg-[#232936] text-slate-300 text-xs">▶</button>
+        <button onclick="goToFrame(getTotalFrames())" title="Last Frame" class="p-1.5 rounded-lg hover:bg-[#232936] text-slate-300 text-xs">⏭</button>
+
+        <button id="loop-btn" onclick="toggleLoop()" title="Toggle Loop"
+          class="ml-1 px-2 py-1 rounded-lg text-[11px] font-medium bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 transition">
+          🔁 Loop
+        </button>
       </div>
-      <div class="hidden sm:flex items-center gap-3 font-mono-code text-xs">
-        <span>Frame <span id="timeline-frame-display" class="text-indigo-400 font-bold">01</span> / 48</span>
-        <span id="timeline-time-display" class="text-slate-400">0.04s</span>
-        <select id="fps-select" onchange="changeFPS(this.value)" class="bg-[#1b202a] border border-[#2b3240] rounded px-1.5 py-0.5 text-[11px]">
-          <option value="12">12</option>
-          <option value="24" selected>24</option>
-          <option value="30">30</option>
-        </select>
+
+      <div class="hidden sm:flex items-center gap-3">
+        <div class="font-mono-code text-xs bg-[#0d0f14] px-2.5 py-1 rounded-lg border border-[#232833] text-slate-200">
+          Frame <span id="timeline-frame-display" class="text-indigo-400 font-bold">01</span> / 48
+          <span class="text-slate-600 mx-1">|</span>
+          <span id="timeline-time-display" class="text-slate-400">0.04s</span>
+        </div>
+
+        <label class="flex items-center gap-1.5 text-[11px] text-slate-400">
+          <span>FPS</span>
+          <select id="fps-select" onchange="changeFPS(this.value)" class="bg-[#1b202a] border border-[#2b3240] rounded px-1.5 py-0.5 text-slate-200 font-mono-code text-[11px] outline-none">
+            <option value="12">12</option>
+            <option value="24" selected>24</option>
+            <option value="30">30</option>
+          </select>
+        </label>
       </div>
+
       <div class="flex items-center gap-1.5">
-        <button onclick="triggerAudioUpload()" class="px-2.5 py-1 rounded-lg bg-[#1d222c] text-[11px] text-emerald-300 border border-[#2e3545]">♪ Audio</button>
-        <button onclick="addOrToggleKeyframeAtCurrent()" class="px-2.5 py-1 rounded-lg bg-[#1d222c] text-[11px] text-amber-300 border border-[#2e3545]">◆ Keyframe</button>
-        <button onclick="duplicatePrevCel()" class="hidden md:flex px-2.5 py-1 rounded-lg bg-[#1d222c] text-[11px] text-pink-300 border border-[#2e3545]">❐ Dup Cel</button>
+        <button onclick="triggerAudioUpload()" class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#1d222c] hover:bg-[#272e3b] text-[11px] font-medium text-emerald-300 border border-[#2e3545] transition">
+          <span>♪ Audio</span>
+        </button>
+        <button onclick="addOrToggleKeyframeAtCurrent()" class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#1d222c] hover:bg-[#272e3b] text-[11px] font-medium text-amber-300 border border-[#2e3545] transition">
+          <span>◆ Keyframe</span>
+        </button>
+        <button onclick="duplicatePrevCel()" class="hidden md:flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#1d222c] hover:bg-[#272e3b] text-[11px] font-medium text-pink-300 border border-[#2e3545] transition">
+          <span>❐ Dup Cel</span>
+        </button>
+        <button onclick="addFrameAt(state.currentFrame)" title="Insert a frame at playhead (shifts later cels & keyframes)"
+          class="flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-[11px] font-medium text-emerald-300 border border-emerald-500/35 transition">
+          <span>+ Frame</span>
+        </button>
+        <button onclick="removeFrameAt(state.currentFrame)" title="Remove current frame (shifts later cels & keyframes)"
+          class="flex items-center gap-1 px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-[11px] font-medium text-rose-300 border border-rose-500/35 transition">
+          <span>- Frame</span>
+        </button>
       </div>
     </div>
+
     <div class="flex-1 flex min-h-0 overflow-hidden">
-      <div id="timeline-track-headers" class="w-48 sm:w-56 bg-[#13161c] border-r border-[#242933] flex flex-col shrink-0">
-        <div class="h-7 border-b border-[#242933] px-3 flex items-center justify-between text-[10px] font-semibold uppercase text-slate-500">
-          <span>Dope Sheet Tracks</span><span>AUDIO & LAYERS</span>
+      <div id="timeline-track-headers" class="w-48 sm:w-56 bg-[#13161c] border-r border-[#242933] flex flex-col shrink-0 overflow-y-hidden">
+        <div class="h-7 border-b border-[#242933] px-3 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+          <span>Dope Sheet Tracks</span>
+          <span class="text-[9px] text-slate-600">AUDIO & LAYERS</span>
         </div>
         <div id="track-labels-list" class="flex-1 overflow-y-auto"></div>
       </div>
+
       <div id="timeline-scroll-area" class="flex-1 overflow-x-auto overflow-y-auto relative bg-[#0e1015]">
         <div id="timeline-grid-inner" class="relative min-w-max">
           <div id="frame-ruler" class="h-7 bg-[#151921] border-b border-[#242933] flex items-end sticky top-0 z-20 cursor-pointer"></div>
           <div id="track-rows-container" class="relative"></div>
-          <div id="playhead" class="absolute top-0 bottom-0 w-[2px] bg-rose-500 pointer-events-none z-30" style="left: 14px;"></div>
+          <div id="playhead" class="absolute top-0 bottom-0 w-[2px] bg-rose-500 pointer-events-none z-30" style="left: 14px;">
+            <div class="w-3 h-3 bg-rose-500 rounded-sm rotate-45 -translate-x-[5px] -translate-y-[2px] shadow"></div>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Modals, Popovers & Toasts -->
-  <div id="tutorial-modal" class="fixed inset-0 bg-black/55 hidden items-center justify-center z-[70] p-4">
-    <div class="bg-[#151922] border border-[#2f3748] rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+  <!-- ==================== TUTORIAL MODAL ==================== -->
+  <div id="tutorial-modal" class="fixed inset-0 bg-black/55 backdrop-blur-[1px] hidden items-center justify-center z-[70] p-4 pointer-events-auto">
+    <div class="bg-[#151922] border border-[#2f3748] rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh] relative z-[75]">
       <div class="px-5 py-3.5 bg-[#1a1f2b] border-b border-[#293040] flex items-center justify-between">
-        <h3 class="text-sm font-bold text-white">AnimForge Studio Guide</h3>
-        <button onclick="closeTutorial()" class="text-slate-400 hover:text-white text-xs">✕</button>
+        <div class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center justify-center text-sm">📖</span>
+          <div>
+            <h3 class="text-sm font-bold text-white">AnimForge Studio Interactive Guide</h3>
+            <p class="text-[11px] text-slate-400">Master Keyframe Motion, Frame-by-Frame Cel Drawing & Audio Sync</p>
+          </div>
+        </div>
+        <button onclick="closeTutorial()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-[#252c3b] text-xs">✕</button>
       </div>
-      <div id="tutorial-step-tabs" class="grid grid-cols-4 bg-[#11141c] border-b border-[#242a38] text-[11px]"></div>
+      <div id="tutorial-step-tabs" class="grid grid-cols-4 bg-[#11141c] border-b border-[#242a38] text-[11px] font-medium"></div>
       <div id="tutorial-body" class="p-5 overflow-y-auto space-y-4 text-xs text-slate-300 flex-1"></div>
+      <div class="px-5 py-2.5 bg-[#10131a] border-t border-[#232936] flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400">
+        <div class="flex flex-wrap items-center gap-2">
+          <span><kbd class="px-1.5 py-0.5 rounded bg-[#1e2430] text-slate-200 font-mono-code">B</kbd> Brush</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-[#1e2430] text-slate-200 font-mono-code">E</kbd> Eraser</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-[#1e2430] text-slate-200 font-mono-code">[ / ]</kbd> Size</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-[#1e2430] text-slate-200 font-mono-code">1–8</kbd> Colors</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-[#1e2430] text-slate-200 font-mono-code">O</kbd> Onion</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-[#1e2430] text-slate-200 font-mono-code">D</kbd> Dup Cel</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-[#1e2430] text-slate-200 font-mono-code">Del</kbd> Clear Cel</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-[#1e2430] text-slate-200 font-mono-code">Ctrl+Z/Y</kbd> Undo/Redo</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-[#1e2430] text-slate-200 font-mono-code">← / →</kbd> Frame</span>
+        </div>
+      </div>
       <div class="px-5 py-3 bg-[#181d27] border-t border-[#293040] flex items-center justify-between">
-        <button onclick="closeTutorial()" class="text-xs text-slate-400 hover:text-white">Skip Tour</button>
+        <button onclick="closeTutorial()" class="px-3 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-[#232a38] transition">Skip Tour</button>
         <div class="flex items-center gap-2">
-          <button id="tut-prev-btn" onclick="prevTutorialStep()" class="px-3.5 py-1.5 rounded-lg text-xs bg-[#222836] text-slate-200">← Back</button>
-          <button id="tut-next-btn" onclick="nextTutorialStep()" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">Next →</button>
+          <button id="tut-prev-btn" onclick="prevTutorialStep()" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#222836] hover:bg-[#2c3446] text-slate-200 transition">← Back</button>
+          <button id="tut-next-btn" onclick="nextTutorialStep()" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow transition">Next →</button>
         </div>
       </div>
     </div>
   </div>
 
-  <div id="export-modal" class="fixed inset-0 bg-black/75 hidden items-center justify-center z-50 p-4">
+  <!-- ==================== EXPORT MODAL ==================== -->
+  <div id="export-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
     <div class="bg-[#161a22] border border-[#2b3240] rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-white">Export Animation</h3>
-        <button onclick="closeExportModal()" class="text-slate-400 hover:text-white">✕</button>
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+          Export Animation
+        </h3>
+        <button onclick="closeExportModal()" class="text-slate-400 hover:text-white p-1">✕</button>
       </div>
+      <p class="text-xs text-slate-400 leading-relaxed">
+        Render your combined keyframe motion, frame-by-frame cel drawings, and synced audio track into a video or project file.
+      </p>
       <div id="export-status" class="hidden p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-500/35 space-y-2">
-        <div class="flex justify-between text-xs text-indigo-200">
+        <div class="flex items-center justify-between text-xs text-indigo-200 font-medium">
           <span id="export-status-text">Rendering video...</span>
-          <span id="export-percent" class="font-mono-code">0%</span>
+          <span id="export-percent" class="font-mono-code text-[11px] text-indigo-300">0%</span>
         </div>
         <div class="w-full h-2 bg-[#0e1117] rounded-full overflow-hidden">
-          <div id="export-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-purple-500" style="width: 0%"></div>
+          <div id="export-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-150" style="width: 0%"></div>
         </div>
       </div>
-      <button onclick="exportVideoWebM()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-bold">🎬 Export Video (.WebM)</button>
-      <div class="grid grid-cols-2 gap-2">
-        <button onclick="exportCurrentFramePNG()" class="py-2.5 px-3 rounded-xl bg-[#202632] text-slate-200 text-xs font-semibold border border-[#313a4b]">🖼️ Frame (.PNG)</button>
-        <button onclick="exportProjectJSON()" class="py-2.5 px-3 rounded-xl bg-[#202632] text-slate-200 text-xs font-semibold border border-[#313a4b]">💾 Project (.JSON)</button>
+      <div class="grid grid-cols-1 gap-2.5">
+        <button onclick="exportVideoWebM()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-bold flex items-center justify-between transition shadow-lg shadow-indigo-600/25">
+          <span>🎬 Export Video (.WebM / MP4)</span>
+          <span class="text-[10px] font-normal px-2 py-0.5 rounded bg-white/15">Real-Time Render</span>
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="exportCurrentFramePNG()" class="py-2.5 px-3 rounded-xl bg-[#202632] hover:bg-[#2a3242] text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 border border-[#313a4b] transition">
+            <span>🖼️ Frame (.PNG)</span>
+          </button>
+          <button onclick="exportProjectJSON()" class="py-2.5 px-3 rounded-xl bg-[#202632] hover:bg-[#2a3242] text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 border border-[#313a4b] transition">
+            <span>💾 Project (.JSON)</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
 
-  <div id="projects-modal" class="fixed inset-0 bg-black/75 hidden items-center justify-center z-[60] p-4">
+  <!-- ==================== PROJECTS MODAL ==================== -->
+  <div id="projects-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center z-[60] p-4">
     <div class="bg-[#151922] border border-[#2c3444] rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
       <div class="px-5 py-3.5 bg-[#1a1f2b] border-b border-[#293040] flex items-center justify-between">
-        <h3 class="text-sm font-bold text-white">📁 My Firestore Projects</h3>
-        <button onclick="closeProjectsModal()" class="text-slate-400 hover:text-white text-xs">✕</button>
+        <div>
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <span>📁</span>
+            <span>My Firestore Projects</span>
+          </h3>
+          <p class="text-[11px] text-slate-400">Create, rename, switch, or delete projects tied to your account</p>
+        </div>
+        <button onclick="closeProjectsModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-[#252c3b] text-xs">✕</button>
       </div>
+
       <div class="p-4 border-b border-[#242a38] bg-[#12161e] flex items-center gap-2">
-        <input id="new-project-title-input" type="text" placeholder="New project title" class="flex-1 bg-[#0d1016] border border-[#2b3344] rounded-xl px-3 py-2 text-xs text-white outline-none" />
-        <button onclick="createNewProject()" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">+ New Project</button>
+        <input id="new-project-title-input" type="text" placeholder="New project title (e.g. Walk Cycle)"
+          class="flex-1 bg-[#0d1016] border border-[#2b3344] focus:border-indigo-500 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+        <button onclick="createNewProject()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition shrink-0">
+          + New Project
+        </button>
       </div>
-      <div id="projects-list" class="p-4 overflow-y-auto space-y-2 flex-1"></div>
+
+      <div id="projects-list" class="p-4 overflow-y-auto space-y-2 flex-1">
+        <div class="text-xs text-slate-400 text-center py-6">Loading projects...</div>
+      </div>
     </div>
   </div>
 
-  <div id="color-wheel-popover" class="hidden fixed top-16 right-4 z-[92] w-64 bg-[#141821]/95 border border-[#2d3648] rounded-2xl p-3.5 shadow-2xl space-y-3">
+  <!-- Procreate-Style Color Wheel Popover -->
+  <div id="color-wheel-popover" class="hidden fixed top-16 right-4 z-[92] w-64 bg-[#141821]/95 backdrop-blur-md border border-[#2d3648] rounded-2xl p-3.5 shadow-2xl space-y-3">
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-2">
-        <span id="wheel-preview-swatch" class="w-5 h-5 rounded-full border border-white/40" style="background:#38bdf8;"></span>
-        <span id="wheel-hex-readout" class="font-mono-code text-[10px] text-slate-400">#38BDF8</span>
+        <span id="wheel-preview-swatch" class="w-5 h-5 rounded-full border border-white/40 shadow" style="background:#38bdf8;"></span>
+        <div>
+          <div class="text-xs font-semibold text-white">Color Wheel</div>
+          <div id="wheel-hex-readout" class="font-mono-code text-[10px] text-slate-400">#38BDF8</div>
+        </div>
       </div>
-      <button onclick="toggleColorWheelPopover(false)" class="text-slate-400 hover:text-white text-xs">✕</button>
+      <button onclick="toggleColorWheelPopover(false)" class="text-slate-400 hover:text-white text-xs px-1.5 py-0.5 rounded hover:bg-[#222938]">✕</button>
     </div>
-    <canvas id="procreate-wheel-canvas" width="212" height="212" class="rounded-full cursor-crosshair mx-auto block"></canvas>
-    <input id="wheel-value-slider" type="range" min="0" max="100" value="100" oninput="setWheelValue(this.value)" class="w-full" />
-    <div id="wheel-history-swatches" class="grid grid-cols-8 gap-1.5"></div>
+
+    <div class="relative flex items-center justify-center">
+      <canvas id="procreate-wheel-canvas" width="212" height="212" class="rounded-full cursor-crosshair shadow-inner"></canvas>
+    </div>
+
+    <div class="space-y-1.5">
+      <div class="flex items-center justify-between text-[10px] text-slate-400">
+        <span>Value / Brightness</span>
+        <span id="wheel-val-label" class="font-mono-code text-slate-300">100%</span>
+      </div>
+      <input id="wheel-value-slider" type="range" min="0" max="100" value="100" oninput="setWheelValue(this.value)" class="w-full" />
+    </div>
+
+    <div class="space-y-1.5">
+      <div class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Recent Swatches</div>
+      <div id="wheel-history-swatches" class="grid grid-cols-8 gap-1.5"></div>
+    </div>
   </div>
 
+  <!-- Context Menu -->
   <div id="ctx-menu" class="hidden" role="menu"></div>
+
+  <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-64 right-5 bg-[#1e232e] border border-indigo-500/40 text-white text-xs px-3.5 py-2 rounded-xl shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
+
   <script>
-    const TOTAL_FRAMES = 48;
+    let totalFrames = 48;
     const FRAME_COL_WIDTH = 28;
     const CANVAS_W = 1280;
     const CANVAS_H = 720;
@@ -467,7 +796,7 @@
       lastDrawPoint: null,
       shapeStartPoint: null,
       shapeCurrentPoint: null,
-      celStretch: null,
+      celStretch: null, // { layerId, frame, x, y, w, h, baseCanvas, hasInk, activeHandle: 'move'|'nw'|'ne'|'sw'|'se'|null, startPt, startBox }
       scrubbing: false,
       celHistory: [],
       celRedoStack: [],
@@ -483,8 +812,118 @@
       },
       tutorialStep: 0,
       currentProjectId: null,
-      currentProjectTitle: 'Untitled Project'
+      currentProjectTitle: 'Untitled Project',
+      totalFrames: 48
     };
+
+    function getTotalFrames() {
+      return Math.max(1, Number(state.totalFrames || totalFrames || 48));
+    }
+
+    function setTotalFrames(n, { shiftCels = false } = {}) {
+      const next = Math.max(1, Math.min(600, Math.round(Number(n) || 48)));
+      state.totalFrames = next;
+      totalFrames = next;
+      if (state.currentFrame > next) state.currentFrame = next;
+      renderTimeline();
+      renderInspector();
+      renderStage();
+    }
+
+    function addFrameAt(frame = state.currentFrame) {
+      const at = Math.max(1, Math.min(getTotalFrames() + 1, Math.round(frame)));
+      const nextTotal = getTotalFrames() + 1;
+
+      state.layers.forEach((layer) => {
+        if (layer.type === 'motion' && Array.isArray(layer.keyframes)) {
+          layer.keyframes.forEach((kf) => {
+            if (kf.frame >= at) kf.frame += 1;
+          });
+          layer.keyframes.sort((a, b) => a.frame - b.frame);
+        } else if (layer.type === 'cel' && layer.cels) {
+          const updated = {};
+          Object.entries(layer.cels).forEach(([fStr, cel]) => {
+            const f = Number(fStr);
+            if (f >= at) updated[f + 1] = cel;
+            else updated[f] = cel;
+          });
+          layer.cels = updated;
+        }
+      });
+
+      state.celHistory.forEach((h) => { if (h.frame >= at) h.frame += 1; });
+      state.celRedoStack.forEach((h) => { if (h.frame >= at) h.frame += 1; });
+      if (state.celStretch && state.celStretch.frame >= at) state.celStretch.frame += 1;
+
+      state.totalFrames = nextTotal;
+      totalFrames = nextTotal;
+      state.currentFrame = at;
+      renderTimeline();
+      renderInspector();
+      syncCelStretchToCurrentFrame();
+      renderStage();
+      showToast(`Inserted frame at F${at} (Total: ${nextTotal})`);
+    }
+
+    function removeFrameAt(frame = state.currentFrame) {
+      const curTotal = getTotalFrames();
+      if (curTotal <= 1) {
+        showToast('Cannot remove the last remaining frame');
+        return;
+      }
+      const at = Math.max(1, Math.min(curTotal, Math.round(frame)));
+
+      state.layers.forEach((layer) => {
+        if (layer.type === 'motion' && Array.isArray(layer.keyframes)) {
+          layer.keyframes = layer.keyframes
+            .filter((kf) => kf.frame !== at)
+            .map((kf) => (kf.frame > at ? { ...kf, frame: kf.frame - 1 } : kf));
+          if (layer.keyframes.length === 0) {
+            layer.keyframes.push({
+              frame: 1,
+              x: 640,
+              y: 360,
+              scaleX: 1,
+              scaleY: 1,
+              rotation: 0,
+              opacity: 1,
+              easing: 'easeInOut'
+            });
+          }
+          layer.keyframes.sort((a, b) => a.frame - b.frame);
+        } else if (layer.type === 'cel' && layer.cels) {
+          const updated = {};
+          Object.entries(layer.cels).forEach(([fStr, cel]) => {
+            const f = Number(fStr);
+            if (f === at) return;
+            if (f > at) updated[f - 1] = cel;
+            else updated[f] = cel;
+          });
+          layer.cels = updated;
+        }
+      });
+
+      state.celHistory = state.celHistory
+        .filter((h) => h.frame !== at)
+        .map((h) => (h.frame > at ? { ...h, frame: h.frame - 1 } : h));
+      state.celRedoStack = state.celRedoStack
+        .filter((h) => h.frame !== at)
+        .map((h) => (h.frame > at ? { ...h, frame: h.frame - 1 } : h));
+      if (state.celStretch) {
+        if (state.celStretch.frame === at) state.celStretch = null;
+        else if (state.celStretch.frame > at) state.celStretch.frame -= 1;
+      }
+
+      const nextTotal = curTotal - 1;
+      state.totalFrames = nextTotal;
+      totalFrames = nextTotal;
+      state.currentFrame = Math.min(at, nextTotal);
+      renderTimeline();
+      renderInspector();
+      syncCelStretchToCurrentFrame();
+      renderStage();
+      showToast(`Removed frame F${at} (Total: ${nextTotal})`);
+    }
 
     let playTimer = null;
     let audioCtx = null;
@@ -604,6 +1043,7 @@
         visible: true,
         cels: {}
       };
+      // Draw a subtle animated burst on frames 12, 13, 14
       [12, 13, 14].forEach((f, idx) => {
         const c = createBlankCelCanvas();
         const cctx = c.getContext('2d');
@@ -801,6 +1241,7 @@
       const brushControls = document.getElementById('brush-controls');
       const modeText = document.getElementById('stage-mode-text');
       const modeDot = document.getElementById('stage-mode-dot');
+      const isCelDrawTool = ['brush', 'eraser', 'line', 'rect', 'ellipse'].includes(tool);
       if (tool === 'select') {
         state.celStretch = null;
         if (brushControls) brushControls.classList.add('hidden');
@@ -809,7 +1250,7 @@
       } else if (tool === 'stretch') {
         if (brushControls) brushControls.classList.add('hidden');
         prepareCelStretchBox();
-        if (modeText) modeText.textContent = 'Stretch Mode: Drag 8 handles or box to move';
+        if (modeText) modeText.textContent = 'Stretch Mode: Drag 4 corner dots (X/Y) or box to move';
         if (modeDot) modeDot.className = 'w-2 h-2 rounded-full bg-amber-400';
       } else {
         state.celStretch = null;
@@ -820,7 +1261,7 @@
           line: 'Cel Line: Drag to draw a straight line',
           rect: 'Cel Rect: Drag to draw a rectangle',
           ellipse: 'Cel Ellipse: Drag to draw an ellipse',
-          text: 'Cel Text: Click stage to stamp text'
+          text: 'Cel Text: Click stage to stamp MS Paint-style text'
         };
         if (modeText) modeText.textContent = labels[tool] || 'Cel Tool';
         if (modeDot) modeDot.className = 'w-2 h-2 rounded-full bg-pink-400';
@@ -833,8 +1274,8 @@
       const btn = document.getElementById('auto-key-btn');
       if (!btn) return;
       btn.className = state.autoKey
-        ? 'px-2.5 py-1.5 rounded-lg text-xs font-medium bg-rose-500/20 text-rose-300 border border-rose-500/40 transition'
-        : 'px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#1c2029] text-slate-400 border border-[#2a303c] transition';
+        ? 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-rose-500/20 text-rose-300 border border-rose-500/40 transition'
+        : 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#1c2029] text-slate-400 border border-[#2a303c] transition';
       showToast(state.autoKey ? 'Auto-Key ON' : 'Auto-Key OFF');
     }
 
@@ -843,16 +1284,15 @@
       const btn = document.getElementById('onion-skin-btn');
       if (btn) {
         btn.className = state.onionSkin
-          ? 'px-2 py-0.5 rounded text-[11px] font-medium bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 transition'
-          : 'px-2 py-0.5 rounded text-[11px] font-medium bg-[#14171d] text-slate-400 border border-[#2a303c] transition';
+          ? 'flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 transition'
+          : 'flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-[#14171d] text-slate-400 border border-[#2a303c] transition';
       }
       renderStage();
     }
 
     function updateStageBg(color) {
       state.stageBg = color;
-      const wrapper = document.getElementById('canvas-wrapper');
-      if (wrapper) wrapper.style.backgroundColor = color;
+      document.getElementById('canvas-wrapper').style.backgroundColor = color;
       renderStage();
     }
 
@@ -862,6 +1302,7 @@
       targetCtx.fillStyle = state.stageBg;
       targetCtx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
+      // Render layers bottom-to-top
       for (let i = state.layers.length - 1; i >= 0; i--) {
         const layer = state.layers[i];
         if (!layer.visible) continue;
@@ -898,6 +1339,7 @@
           }
           targetCtx.restore();
         } else if (layer.type === 'cel') {
+          // Onion skinning when paused & selected
           if (includeSelection && !state.isPlaying && state.onionSkin && layer.id === state.selectedLayerId) {
             const prevCel = layer.cels[state.currentFrame - 1];
             const nextCel = layer.cels[state.currentFrame + 1];
@@ -942,12 +1384,11 @@
         cctx.lineTo(endPt.x, endPt.y);
         cctx.stroke();
       } else if (tool === 'rect') {
-        cctx.strokeRect(
-          Math.min(startPt.x, endPt.x),
-          Math.min(startPt.y, endPt.y),
-          Math.abs(endPt.x - startPt.x),
-          Math.abs(endPt.y - startPt.y)
-        );
+        const x = Math.min(startPt.x, endPt.x);
+        const y = Math.min(startPt.y, endPt.y);
+        const w = Math.abs(endPt.x - startPt.x);
+        const h = Math.abs(endPt.y - startPt.y);
+        cctx.strokeRect(x, y, w, h);
       } else if (tool === 'ellipse') {
         const cx = (startPt.x + endPt.x) / 2;
         const cy = (startPt.y + endPt.y) / 2;
@@ -961,11 +1402,13 @@
     }
 
     function computeCelBounds(celCanvas) {
-      const img = celCanvas.getContext('2d').getImageData(0, 0, CANVAS_W, CANVAS_H).data;
+      const cctx = celCanvas.getContext('2d');
+      const img = cctx.getImageData(0, 0, CANVAS_W, CANVAS_H).data;
       let minX = CANVAS_W, minY = CANVAS_H, maxX = -1, maxY = -1;
       for (let y = 0; y < CANVAS_H; y += 2) {
         for (let x = 0; x < CANVAS_W; x += 2) {
-          if (img[(y * CANVAS_W + x) * 4 + 3] > 0) {
+          const a = img[(y * CANVAS_W + x) * 4 + 3];
+          if (a > 0) {
             if (x < minX) minX = x;
             if (y < minY) minY = y;
             if (x > maxX) maxX = x;
@@ -986,7 +1429,8 @@
     }
 
     function syncCelStretchToCurrentFrame() {
-      if (state.activeTool === 'stretch') prepareCelStretchBox();
+      if (state.activeTool !== 'stretch') return;
+      prepareCelStretchBox();
     }
 
     function prepareCelStretchBox() {
@@ -1034,10 +1478,15 @@
       };
     }
 
+    function getStretchCorners(box) {
+      return getStretchHandles(box);
+    }
+
     function hitTestStretchHandle(box, pt) {
       const handles = getStretchHandles(box);
+      const r = 20;
       for (const [key, c] of Object.entries(handles)) {
-        if (Math.hypot(pt.x - c.x, pt.y - c.y) <= 20) return key;
+        if (Math.hypot(pt.x - c.x, pt.y - c.y) <= r) return key;
       }
       if (pt.x >= box.x && pt.x <= box.x + box.w && pt.y >= box.y && pt.y <= box.y + box.h) {
         return 'move';
@@ -1052,9 +1501,14 @@
       if (!layer || layer.type !== 'cel') return;
       snapshotCelState(layer, s.frame);
       const out = createBlankCelCanvas();
+      const octx = out.getContext('2d');
       const srcBox = computeCelBounds(s.baseCanvas);
       if (srcBox.hasInk) {
-        out.getContext('2d').drawImage(s.baseCanvas, srcBox.x, srcBox.y, srcBox.w, srcBox.h, s.x, s.y, s.w, s.h);
+        octx.drawImage(
+          s.baseCanvas,
+          srcBox.x, srcBox.y, srcBox.w, srcBox.h,
+          s.x, s.y, s.w, s.h
+        );
       }
       layer.cels[s.frame] = { canvas: out, hasInk: true };
       renderTimeline();
@@ -1062,9 +1516,12 @@
     }
 
     function renderStageOverlays(targetCtx) {
+      // Shape drag preview
       if (state.shapeStartPoint && state.shapeCurrentPoint && ['line', 'rect', 'ellipse'].includes(state.activeTool)) {
         drawCelShape(targetCtx, state.activeTool, state.shapeStartPoint, state.shapeCurrentPoint);
       }
+
+      // Classic MS Paint stretch hitbox (dashed rect + 8 square handles)
       if (state.activeTool === 'stretch' && state.celStretch) {
         const s = state.celStretch;
         targetCtx.save();
@@ -1073,18 +1530,21 @@
         targetCtx.setLineDash([10, 6]);
         targetCtx.strokeRect(s.x, s.y, s.w, s.h);
         targetCtx.setLineDash([]);
-        Object.values(getStretchHandles(s)).forEach(pt => {
+
+        const handles = getStretchHandles(s);
+        const hs = 14;
+        Object.values(handles).forEach(pt => {
           targetCtx.fillStyle = '#ffffff';
-          targetCtx.fillRect(pt.x - 7, pt.y - 7, 14, 14);
+          targetCtx.fillRect(pt.x - hs / 2, pt.y - hs / 2, hs, hs);
           targetCtx.strokeStyle = '#000080';
           targetCtx.lineWidth = 2.5;
-          targetCtx.strokeRect(pt.x - 7, pt.y - 7, 14, 14);
+          targetCtx.strokeRect(pt.x - hs / 2, pt.y - hs / 2, hs, hs);
         });
         targetCtx.restore();
       }
     }
 
-    // ==================== CANVAS POINTER & UNDO/REDO ====================
+    // ==================== CANVAS POINTER INTERACTIONS ====================
     function getCanvasCoords(e) {
       const rect = canvas.getBoundingClientRect();
       return {
@@ -1094,7 +1554,9 @@
     }
 
     function ensureCelAtFrame(layer, frame) {
-      if (!layer.cels[frame]) layer.cels[frame] = { canvas: createBlankCelCanvas(), hasInk: false };
+      if (!layer.cels[frame]) {
+        layer.cels[frame] = { canvas: createBlankCelCanvas(), hasInk: false };
+      }
       return layer.cels[frame];
     }
 
@@ -1117,11 +1579,17 @@
       if (!entry) return showToast('Nothing to undo');
       const layer = state.layers.find(l => l.id === entry.layerId);
       if (!layer || layer.type !== 'cel') return;
+
+      // Save current state to redo stack
       const cur = layer.cels[entry.frame];
       const redoSnap = createBlankCelCanvas();
       let redoInk = false;
-      if (cur && cur.hasInk) { redoSnap.getContext('2d').drawImage(cur.canvas, 0, 0); redoInk = true; }
+      if (cur && cur.hasInk) {
+        redoSnap.getContext('2d').drawImage(cur.canvas, 0, 0);
+        redoInk = true;
+      }
       state.celRedoStack.push({ layerId: entry.layerId, frame: entry.frame, canvas: redoSnap, hasInk: redoInk });
+
       if (entry.hasInk) {
         const restored = createBlankCelCanvas();
         restored.getContext('2d').drawImage(entry.canvas, 0, 0);
@@ -1143,11 +1611,16 @@
       if (!entry) return showToast('Nothing to redo');
       const layer = state.layers.find(l => l.id === entry.layerId);
       if (!layer || layer.type !== 'cel') return;
+
       const cur = layer.cels[entry.frame];
       const undoSnap = createBlankCelCanvas();
       let undoInk = false;
-      if (cur && cur.hasInk) { undoSnap.getContext('2d').drawImage(cur.canvas, 0, 0); undoInk = true; }
+      if (cur && cur.hasInk) {
+        undoSnap.getContext('2d').drawImage(cur.canvas, 0, 0);
+        undoInk = true;
+      }
       state.celHistory.push({ layerId: entry.layerId, frame: entry.frame, canvas: undoSnap, hasInk: undoInk });
+
       if (entry.hasInk) {
         const restored = createBlankCelCanvas();
         restored.getContext('2d').drawImage(entry.canvas, 0, 0);
@@ -1189,9 +1662,14 @@
 
       if (state.activeTool === 'brush' || state.activeTool === 'eraser') {
         if (!layer || layer.type !== 'cel') {
-          layer = state.layers.find(l => l.type === 'cel') || (addCelLayer(), getSelectedLayer());
-          state.selectedLayerId = layer.id;
-          renderLayers();
+          layer = state.layers.find(l => l.type === 'cel');
+          if (!layer) {
+            addCelLayer();
+            layer = getSelectedLayer();
+          } else {
+            state.selectedLayerId = layer.id;
+            renderLayers();
+          }
         }
         snapshotCelState(layer, state.currentFrame);
         const cel = ensureCelAtFrame(layer, state.currentFrame);
@@ -1200,8 +1678,13 @@
         cctx.lineCap = 'round';
         cctx.lineJoin = 'round';
         cctx.lineWidth = state.brushSize;
-        cctx.globalCompositeOperation = state.activeTool === 'eraser' ? 'destination-out' : 'source-over';
-        cctx.strokeStyle = state.activeTool === 'eraser' ? 'rgba(0,0,0,1)' : state.brushColor;
+        if (state.activeTool === 'eraser') {
+          cctx.globalCompositeOperation = 'destination-out';
+          cctx.strokeStyle = 'rgba(0,0,0,1)';
+        } else {
+          cctx.globalCompositeOperation = 'source-over';
+          cctx.strokeStyle = state.brushColor;
+        }
         cctx.beginPath();
         cctx.moveTo(pt.x, pt.y);
         cctx.lineTo(pt.x + 0.1, pt.y + 0.1);
@@ -1217,11 +1700,11 @@
 
       if (state.activeTool === 'text') {
         if (!layer || layer.type !== 'cel') {
-          layer = state.layers.find(l => l.type === 'cel') || (addCelLayer(), getSelectedLayer());
-          state.selectedLayerId = layer.id;
-          renderLayers();
+          layer = state.layers.find(l => l.type === 'cel');
+          if (!layer) { addCelLayer(); layer = getSelectedLayer(); }
+          else { state.selectedLayerId = layer.id; renderLayers(); }
         }
-        const txt = prompt('Enter text for this cel frame:', 'Title');
+        const txt = prompt('Enter text for this cel frame:', 'Earth');
         if (txt && txt.trim()) {
           snapshotCelState(layer, state.currentFrame);
           const cel = ensureCelAtFrame(layer, state.currentFrame);
@@ -1241,9 +1724,14 @@
 
       if (['line', 'rect', 'ellipse'].includes(state.activeTool)) {
         if (!layer || layer.type !== 'cel') {
-          layer = state.layers.find(l => l.type === 'cel') || (addCelLayer(), getSelectedLayer());
-          state.selectedLayerId = layer.id;
-          renderLayers();
+          layer = state.layers.find(l => l.type === 'cel');
+          if (!layer) {
+            addCelLayer();
+            layer = getSelectedLayer();
+          } else {
+            state.selectedLayerId = layer.id;
+            renderLayers();
+          }
         }
         state.shapeStartPoint = pt;
         state.shapeCurrentPoint = pt;
@@ -1252,7 +1740,9 @@
       }
 
       if (state.activeTool === 'stretch') {
-        if (!state.celStretch || state.celStretch.frame !== state.currentFrame) prepareCelStretchBox();
+        if (!state.celStretch || state.celStretch.frame !== state.currentFrame) {
+          prepareCelStretchBox();
+        }
         const s = state.celStretch;
         if (!s) return;
         const hit = hitTestStretchHandle(s, pt);
@@ -1264,11 +1754,14 @@
         }
       }
 
+      // Select & drag motion layer
       for (let i = 0; i < state.layers.length; i++) {
         const l = state.layers[i];
         if (!l.visible || l.type !== 'motion') continue;
         const tr = getInterpolatedTransform(l, state.currentFrame);
-        if (Math.abs(pt.x - tr.x) <= (l.width * tr.scaleX) / 2 + 16 && Math.abs(pt.y - tr.y) <= (l.height * tr.scaleY) / 2 + 16) {
+        const hw = (l.width * tr.scaleX) / 2 + 16;
+        const hh = (l.height * tr.scaleY) / 2 + 16;
+        if (Math.abs(pt.x - tr.x) <= hw && Math.abs(pt.y - tr.y) <= hh) {
           state.selectedLayerId = l.id;
           state.dragState = { layerId: l.id, offsetX: pt.x - tr.x, offsetY: pt.y - tr.y };
           renderLayers();
@@ -1286,19 +1779,55 @@
         renderStage();
         return;
       }
+
       if (state.activeTool === 'stretch' && state.celStretch && state.celStretch.activeHandle) {
         const pt = getCanvasCoords(e);
         const s = state.celStretch;
-        const dx = pt.x - s.startPt.x, dy = pt.y - s.startPt.y;
-        const b = s.startBox, minSize = 24;
-        if (s.activeHandle === 'move') { s.x = b.x + dx; s.y = b.y + dy; }
-        if (s.activeHandle.includes('e')) s.w = Math.max(minSize, b.w + dx);
-        if (s.activeHandle.includes('s')) s.h = Math.max(minSize, b.h + dy);
-        if (s.activeHandle.includes('w')) { const nw = Math.max(minSize, b.w - dx); s.x = b.x + (b.w - nw); s.w = nw; }
-        if (s.activeHandle.includes('n')) { const nh = Math.max(minSize, b.h - dy); s.y = b.y + (b.h - nh); s.h = nh; }
+        const dx = pt.x - s.startPt.x;
+        const dy = pt.y - s.startPt.y;
+        const b = s.startBox;
+        const minSize = 24;
+
+        if (s.activeHandle === 'move') {
+          s.x = b.x + dx;
+          s.y = b.y + dy;
+        } else if (s.activeHandle === 'e') {
+          s.w = Math.max(minSize, b.w + dx);
+        } else if (s.activeHandle === 'w') {
+          const nw = Math.max(minSize, b.w - dx);
+          s.x = b.x + (b.w - nw);
+          s.w = nw;
+        } else if (s.activeHandle === 's') {
+          s.h = Math.max(minSize, b.h + dy);
+        } else if (s.activeHandle === 'n') {
+          const nh = Math.max(minSize, b.h - dy);
+          s.y = b.y + (b.h - nh);
+          s.h = nh;
+        } else if (s.activeHandle === 'se') {
+          s.w = Math.max(minSize, b.w + dx);
+          s.h = Math.max(minSize, b.h + dy);
+        } else if (s.activeHandle === 'sw') {
+          const nw = Math.max(minSize, b.w - dx);
+          s.x = b.x + (b.w - nw);
+          s.w = nw;
+          s.h = Math.max(minSize, b.h + dy);
+        } else if (s.activeHandle === 'ne') {
+          const nh = Math.max(minSize, b.h - dy);
+          s.y = b.y + (b.h - nh);
+          s.h = nh;
+          s.w = Math.max(minSize, b.w + dx);
+        } else if (s.activeHandle === 'nw') {
+          const nw = Math.max(minSize, b.w - dx);
+          const nh = Math.max(minSize, b.h - dy);
+          s.x = b.x + (b.w - nw);
+          s.y = b.y + (b.h - nh);
+          s.w = nw;
+          s.h = nh;
+        }
         renderStage();
         return;
       }
+
       if (state.isDrawing) {
         const pt = getCanvasCoords(e);
         const layer = getSelectedLayer();
@@ -1309,8 +1838,13 @@
         cctx.lineCap = 'round';
         cctx.lineJoin = 'round';
         cctx.lineWidth = state.brushSize;
-        cctx.globalCompositeOperation = state.activeTool === 'eraser' ? 'destination-out' : 'source-over';
-        cctx.strokeStyle = state.activeTool === 'eraser' ? 'rgba(0,0,0,1)' : state.brushColor;
+        if (state.activeTool === 'eraser') {
+          cctx.globalCompositeOperation = 'destination-out';
+          cctx.strokeStyle = 'rgba(0,0,0,1)';
+        } else {
+          cctx.globalCompositeOperation = 'source-over';
+          cctx.strokeStyle = state.brushColor;
+        }
         cctx.beginPath();
         cctx.moveTo(state.lastDrawPoint.x, state.lastDrawPoint.y);
         cctx.lineTo(pt.x, pt.y);
@@ -1321,6 +1855,7 @@
         renderStage();
         return;
       }
+
       if (state.dragState) {
         const pt = getCanvasCoords(e);
         const layer = state.layers.find(l => l.id === state.dragState.layerId);
@@ -1341,7 +1876,7 @@
 
     window.addEventListener('pointerup', () => {
       if (state.shapeStartPoint && state.shapeCurrentPoint && ['line', 'rect', 'ellipse'].includes(state.activeTool)) {
-        const layer = getSelectedLayer();
+        let layer = getSelectedLayer();
         if (layer && layer.type === 'cel') {
           snapshotCelState(layer, state.currentFrame);
           const cel = ensureCelAtFrame(layer, state.currentFrame);
@@ -1363,18 +1898,26 @@
       state.scrubbing = false;
     });
 
-    // ==================== INSPECTOR, TIMELINE, AUDIO, TUTORIAL, EXPORT ====================
+    // ==================== INSPECTOR PANEL ====================
     function updateSelectedMotionProp(prop, val) {
       const layer = getSelectedLayer();
       if (!layer || layer.type !== 'motion') return;
-      if (['name', 'color', 'text', 'shape'].includes(prop)) layer[prop] = val;
-      else if (['width', 'height'].includes(prop)) layer[prop] = Math.max(10, Number(val));
-      else {
+      if (['name', 'color', 'text', 'shape'].includes(prop)) {
+        layer[prop] = val;
+      } else if (['width', 'height'].includes(prop)) {
+        layer[prop] = Math.max(10, Number(val));
+      } else {
         const num = prop === 'easing' ? val : Number(val);
-        if (state.autoKey || layer.keyframes.some(k => k.frame === state.currentFrame)) setKeyframeAt(layer, state.currentFrame, { [prop]: num });
-        else if (layer.keyframes[0]) layer.keyframes[0][prop] = num;
+        if (state.autoKey || layer.keyframes.some(k => k.frame === state.currentFrame)) {
+          setKeyframeAt(layer, state.currentFrame, { [prop]: num });
+        } else if (layer.keyframes[0]) {
+          layer.keyframes[0][prop] = num;
+        }
       }
-      renderLayers(); renderTimeline(); renderInspector(); renderStage();
+      renderLayers();
+      renderTimeline();
+      renderInspector();
+      renderStage();
     }
 
     function clearCurrentCel() {
@@ -1382,20 +1925,26 @@
       if (!layer || layer.type !== 'cel') return;
       snapshotCelState(layer, state.currentFrame);
       delete layer.cels[state.currentFrame];
-      renderTimeline(); syncCelStretchToCurrentFrame(); renderStage();
+      renderTimeline();
+      syncCelStretchToCurrentFrame();
+      renderStage();
       showToast(`Cleared cel at F${state.currentFrame}`);
     }
 
     function duplicatePrevCel() {
       const layer = getSelectedLayer();
-      if (!layer || layer.type !== 'cel') return showToast('Select a Cel layer first');
+      if (!layer || layer.type !== 'cel') {
+        showToast('Select a Cel layer first');
+        return;
+      }
       for (let f = state.currentFrame - 1; f >= 1; f--) {
-        if (layer.cels[f]?.hasInk) {
+        if (layer.cels[f] && layer.cels[f].hasInk) {
           snapshotCelState(layer, state.currentFrame);
           const copy = createBlankCelCanvas();
           copy.getContext('2d').drawImage(layer.cels[f].canvas, 0, 0);
           layer.cels[state.currentFrame] = { canvas: copy, hasInk: true };
-          renderTimeline(); renderStage();
+          renderTimeline();
+          renderStage();
           showToast(`Duplicated cel from F${f}`);
           return;
         }
@@ -1405,193 +1954,421 @@
 
     function renderInspector() {
       const badge = document.getElementById('inspector-frame-badge');
-      if (badge) badge.textContent = `F ${String(state.currentFrame).padStart(2, '0')} / ${TOTAL_FRAMES}`;
+      if (badge) badge.textContent = `F ${String(state.currentFrame).padStart(2, '0')} / ${getTotalFrames()}`;
+
       const box = document.getElementById('inspector-content');
       if (!box) return;
       const layer = getSelectedLayer();
-      if (!layer) { box.innerHTML = `<p class="text-xs text-slate-400">Select a layer.</p>`; return; }
+      if (!layer) {
+        box.innerHTML = `<p class="text-xs text-slate-400">Select a layer to inspect its properties.</p>`;
+        return;
+      }
+
       if (layer.type === 'cel') {
         const hasCel = !!(layer.cels[state.currentFrame]?.hasInk);
         box.innerHTML = `
           <div class="space-y-3">
-            <input type="text" value="${layer.name}" onchange="getSelectedLayer().name=this.value;renderLayers();renderTimeline();" class="w-full bg-[#1a1f29] border border-[#2b3240] rounded-lg px-2.5 py-1.5 text-xs text-white" />
+            <div>
+              <label class="text-[11px] text-slate-400 block mb-1">Layer Name</label>
+              <input type="text" value="${layer.name}" onchange="getSelectedLayer().name=this.value;renderLayers();renderTimeline();"
+                class="w-full bg-[#1a1f29] border border-[#2b3240] rounded-lg px-2.5 py-1.5 text-xs text-white outline-none" />
+            </div>
             <div class="p-3 rounded-xl bg-pink-500/10 border border-pink-500/30 space-y-2">
               <div class="text-xs font-semibold text-pink-300">Frame-by-Frame Cel</div>
-              <p class="text-[11px] text-slate-400">${hasCel ? 'Active drawing on this frame.' : 'Blank frame.'}</p>
-              <div class="grid grid-cols-2 gap-1.5">
-                <button onclick="duplicatePrevCel()" class="py-1.5 rounded-lg bg-[#1d2330] text-[11px] text-slate-200">❐ Dup Prev</button>
-                <button onclick="clearCurrentCel()" class="py-1.5 rounded-lg bg-rose-500/20 text-[11px] text-rose-300">🗑 Clear</button>
+              <p class="text-[11px] text-slate-400">${hasCel ? 'Active drawing on this frame.' : 'Blank frame — use Brush (B) to draw.'}</p>
+              <div class="grid grid-cols-2 gap-1.5 pt-1">
+                <button onclick="duplicatePrevCel()" class="py-1.5 px-2 rounded-lg bg-[#1d2330] hover:bg-[#272f40] text-[11px] text-slate-200 font-medium">❐ Dup Prev</button>
+                <button onclick="clearCurrentCel()" class="py-1.5 px-2 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-[11px] text-rose-300 font-medium">🗑 Clear Cel</button>
               </div>
             </div>
-          </div>`;
+          </div>
+        `;
         return;
       }
+
       const tr = getInterpolatedTransform(layer, state.currentFrame);
       const hasKf = layer.keyframes.some(k => k.frame === state.currentFrame);
       box.innerHTML = `
         <div class="space-y-3">
-          <input type="text" value="${layer.name}" onchange="updateSelectedMotionProp('name', this.value)" class="w-full bg-[#1a1f29] border border-[#2b3240] rounded-lg px-2.5 py-1.5 text-xs text-white" />
-          <div class="grid grid-cols-2 gap-2">
-            <input type="color" value="${layer.color}" onchange="updateSelectedMotionProp('color', this.value)" class="w-full h-8 rounded-lg bg-[#1a1f29] border border-[#2b3240]" />
-            <select onchange="updateSelectedMotionProp('easing', this.value)" class="h-8 bg-[#1a1f29] border border-[#2b3240] rounded-lg px-2 text-xs text-white">
-              <option value="linear" ${tr.easing === 'linear' ? 'selected' : ''}>Linear</option>
-              <option value="easeIn" ${tr.easing === 'easeIn' ? 'selected' : ''}>Ease In</option>
-              <option value="easeOut" ${tr.easing === 'easeOut' ? 'selected' : ''}>Ease Out</option>
-              <option value="easeInOut" ${tr.easing === 'easeInOut' ? 'selected' : ''}>Ease In-Out</option>
-            </select>
+          <div>
+            <label class="text-[11px] text-slate-400 block mb-1">Layer Name</label>
+            <input type="text" value="${layer.name}" onchange="updateSelectedMotionProp('name', this.value)"
+              class="w-full bg-[#1a1f29] border border-[#2b3240] rounded-lg px-2.5 py-1.5 text-xs text-white outline-none" />
           </div>
+
           <div class="grid grid-cols-2 gap-2">
-            <input type="number" value="${Math.round(tr.x)}" onchange="updateSelectedMotionProp('x', this.value)" class="bg-[#1a1f29] border border-[#2b3240] rounded-lg px-2 py-1 text-xs font-mono-code text-white" />
-            <input type="number" value="${Math.round(tr.y)}" onchange="updateSelectedMotionProp('y', this.value)" class="bg-[#1a1f29] border border-[#2b3240] rounded-lg px-2 py-1 text-xs font-mono-code text-white" />
+            <div>
+              <label class="text-[11px] text-slate-400 block mb-1">Fill Color</label>
+              <input type="color" value="${layer.color}" onchange="updateSelectedMotionProp('color', this.value)"
+                class="w-full h-8 rounded-lg bg-[#1a1f29] border border-[#2b3240] cursor-pointer" />
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-400 block mb-1">Easing</label>
+              <select onchange="updateSelectedMotionProp('easing', this.value)"
+                class="w-full h-8 bg-[#1a1f29] border border-[#2b3240] rounded-lg px-2 text-xs text-white outline-none">
+                <option value="linear" ${tr.easing === 'linear' ? 'selected' : ''}>Linear</option>
+                <option value="easeIn" ${tr.easing === 'easeIn' ? 'selected' : ''}>Ease In</option>
+                <option value="easeOut" ${tr.easing === 'easeOut' ? 'selected' : ''}>Ease Out</option>
+                <option value="easeInOut" ${tr.easing === 'easeInOut' ? 'selected' : ''}>Ease In-Out</option>
+              </select>
+            </div>
           </div>
-          <button onclick="addOrToggleKeyframeAtCurrent()" class="w-full py-2 px-3 rounded-xl text-xs font-semibold border bg-indigo-600/20 border-indigo-500/40 text-indigo-200">
+
+          ${layer.shape === 'text' ? `
+          <div>
+            <label class="text-[11px] text-slate-400 block mb-1">Text Content</label>
+            <input type="text" value="${layer.text || ''}" oninput="updateSelectedMotionProp('text', this.value)"
+              class="w-full bg-[#1a1f29] border border-[#2b3240] rounded-lg px-2.5 py-1.5 text-xs text-white outline-none" />
+          </div>` : ''}
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] text-slate-400 block mb-1">Position X</label>
+              <input type="number" value="${Math.round(tr.x)}" onchange="updateSelectedMotionProp('x', this.value)"
+                class="w-full bg-[#1a1f29] border border-[#2b3240] rounded-lg px-2 py-1 text-xs font-mono-code text-white" />
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-400 block mb-1">Position Y</label>
+              <input type="number" value="${Math.round(tr.y)}" onchange="updateSelectedMotionProp('y', this.value)"
+                class="w-full bg-[#1a1f29] border border-[#2b3240] rounded-lg px-2 py-1 text-xs font-mono-code text-white" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] text-slate-400 block mb-1">Scale X</label>
+              <input type="number" step="0.1" value="${Number(tr.scaleX).toFixed(2)}" onchange="updateSelectedMotionProp('scaleX', this.value)"
+                class="w-full bg-[#1a1f29] border border-[#2b3240] rounded-lg px-2 py-1 text-xs font-mono-code text-white" />
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-400 block mb-1">Rotation (°)</label>
+              <input type="number" value="${Math.round(tr.rotation)}" onchange="updateSelectedMotionProp('rotation', this.value)"
+                class="w-full bg-[#1a1f29] border border-[#2b3240] rounded-lg px-2 py-1 text-xs font-mono-code text-white" />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+              <span>Opacity</span>
+              <span class="font-mono-code">${Math.round((tr.opacity ?? 1) * 100)}%</span>
+            </div>
+            <input type="range" min="0" max="1" step="0.05" value="${tr.opacity ?? 1}" oninput="updateSelectedMotionProp('opacity', this.value)" class="w-full" />
+          </div>
+
+          <button onclick="addOrToggleKeyframeAtCurrent()"
+            class="w-full py-2 px-3 rounded-xl text-xs font-semibold border transition ${
+              hasKf
+                ? 'bg-amber-500/20 border-amber-500/40 text-amber-200 hover:bg-amber-500/30'
+                : 'bg-indigo-600/20 border-indigo-500/40 text-indigo-200 hover:bg-indigo-600/30'
+            }">
             ${hasKf ? '◆ Remove Keyframe at F' + state.currentFrame : '◇ Add Keyframe at F' + state.currentFrame}
           </button>
-        </div>`;
+        </div>
+      `;
     }
 
+    // ==================== TIMELINE & PLAYBACK ====================
     function renderTimeline() {
       const ruler = document.getElementById('frame-ruler');
       const labelsList = document.getElementById('track-labels-list');
       const rowsContainer = document.getElementById('track-rows-container');
       if (!ruler || !labelsList || !rowsContainer) return;
 
+      // Frame ruler
       let rulerHtml = '';
-      for (let f = 1; f <= TOTAL_FRAMES; f++) {
+      for (let f = 1; f <= getTotalFrames(); f++) {
         const major = f === 1 || f % 6 === 0;
-        rulerHtml += `<div onpointerdown="startScrub(${f})" style="width:${FRAME_COL_WIDTH}px" class="h-full shrink-0 border-r border-[#1f242e] flex flex-col justify-end items-center pb-1 text-[9px] font-mono-code ${f === state.currentFrame ? 'bg-indigo-500/20 text-indigo-300 font-bold' : 'text-slate-500'}">${major ? f : '·'}</div>`;
+        rulerHtml += `
+          <div onpointerdown="startScrub(${f})" style="width:${FRAME_COL_WIDTH}px"
+            class="h-full shrink-0 border-r border-[#1f242e] flex flex-col justify-end items-center pb-1 text-[9px] font-mono-code ${
+              f === state.currentFrame ? 'bg-indigo-500/20 text-indigo-300 font-bold' : 'text-slate-500'
+            }">
+            ${major ? f : '·'}
+          </div>
+        `;
       }
       ruler.innerHTML = rulerHtml;
 
-      labelsList.innerHTML =
-        `<div class="h-8 border-b border-[#1e232d] px-3 flex items-center justify-between text-[11px] bg-[#11171a] text-emerald-300"><span class="truncate">♪ ${state.audio.name || 'Audio Track'}</span></div>` +
-        state.layers.map(l => `<div onclick="selectLayer('${l.id}')" class="h-8 border-b border-[#1e232d] px-3 flex items-center text-[11px] cursor-pointer ${l.id === state.selectedLayerId ? 'bg-indigo-600/15 text-white font-medium' : 'text-slate-400 hover:bg-[#181c24]'}"><span class="truncate">${l.type === 'cel' ? '✎' : '◆'} ${l.name}</span></div>`).join('');
+      // Left track headers
+      let labelsHtml = `
+        <div class="h-8 border-b border-[#1e232d] px-3 flex items-center justify-between text-[11px] bg-[#11171a] text-emerald-300">
+          <span class="truncate">♪ ${state.audio.name || 'Audio Track'}</span>
+          ${state.audio.buffer ? `<button onclick="toggleAudioMute()" class="text-[10px] px-1.5 rounded bg-emerald-500/15">${state.audio.muted ? 'Muted' : 'On'}</button>` : ''}
+        </div>
+      `;
+      labelsHtml += state.layers.map(l => `
+        <div onclick="selectLayer('${l.id}')"
+          class="h-8 border-b border-[#1e232d] px-3 flex items-center justify-between text-[11px] cursor-pointer ${
+            l.id === state.selectedLayerId ? 'bg-indigo-600/15 text-white font-medium' : 'text-slate-400 hover:bg-[#181c24]'
+          }">
+          <span class="truncate">${l.type === 'cel' ? '✎' : '◆'} ${l.name}</span>
+        </div>
+      `).join('');
+      labelsList.innerHTML = labelsHtml;
 
-      let audioRow = '<div class="h-8 border-b border-[#1c212b] flex items-center bg-[#0d1314]">';
-      for (let f = 1; f <= TOTAL_FRAMES; f++) {
-        const barH = Math.max(2, Math.round((state.audio.peaks[f - 1] || 0) * 22));
-        audioRow += `<div onpointerdown="startScrub(${f})" style="width:${FRAME_COL_WIDTH}px" class="h-full shrink-0 border-r border-[#181d26] flex items-center justify-center">${state.audio.buffer ? `<div style="height:${barH}px" class="w-1.5 rounded-full bg-emerald-400/70"></div>` : ''}</div>`;
+      // Right grid rows: Audio row first
+      let rowsHtml = `<div class="h-8 border-b border-[#1c212b] flex items-center bg-[#0d1314] relative">`;
+      for (let f = 1; f <= getTotalFrames(); f++) {
+        const peak = state.audio.peaks[f - 1] || 0;
+        const barH = Math.max(2, Math.round(peak * 22));
+        rowsHtml += `
+          <div onpointerdown="startScrub(${f})" style="width:${FRAME_COL_WIDTH}px"
+            class="h-full shrink-0 border-r border-[#181d26] flex items-center justify-center">
+            ${state.audio.buffer ? `<div style="height:${barH}px" class="w-1.5 rounded-full bg-emerald-400/70"></div>` : ''}
+          </div>
+        `;
       }
-      audioRow += '</div>';
+      rowsHtml += `</div>`;
 
-      const layerRows = state.layers.map(l => {
+      // Layer rows
+      rowsHtml += state.layers.map(l => {
         let cells = '';
-        for (let f = 1; f <= TOTAL_FRAMES; f++) {
+        for (let f = 1; f <= getTotalFrames(); f++) {
           const hasKf = l.type === 'motion' && l.keyframes.some(k => k.frame === f);
           const hasCel = l.type === 'cel' && !!(l.cels[f]?.hasInk);
-          cells += `<div onpointerdown="startScrub(${f})" style="width:${FRAME_COL_WIDTH}px" class="h-full shrink-0 border-r border-[#181d26] flex items-center justify-center">${hasKf ? '<div class="keyframe-diamond bg-amber-400"></div>' : ''}${hasCel ? '<div class="w-2.5 h-2.5 rounded-full bg-pink-400"></div>' : ''}</div>`;
+          cells += `
+            <div onpointerdown="startScrub(${f})" style="width:${FRAME_COL_WIDTH}px"
+              class="h-full shrink-0 border-r border-[#181d26] flex items-center justify-center relative">
+              ${hasKf ? `<div class="keyframe-diamond bg-amber-400 shadow"></div>` : ''}
+              ${hasCel ? `<div class="w-2.5 h-2.5 rounded-full bg-pink-400"></div>` : ''}
+            </div>
+          `;
         }
-        return `<div class="h-8 border-b border-[#1c212b] flex items-center">${cells}</div>`;
+        return `<div class="h-8 border-b border-[#1c212b] flex items-center ${l.id === state.selectedLayerId ? 'bg-indigo-500/5' : ''}">${cells}</div>`;
       }).join('');
 
-      rowsContainer.innerHTML = audioRow + layerRows;
+      rowsContainer.innerHTML = rowsHtml;
       updatePlayheadUI();
     }
 
     function updatePlayheadUI() {
       const ph = document.getElementById('playhead');
       if (ph) ph.style.left = ((state.currentFrame - 1) * FRAME_COL_WIDTH + FRAME_COL_WIDTH / 2) + 'px';
-      const fStr = String(state.currentFrame).padStart(2, '0');
+
       const fd = document.getElementById('timeline-frame-display');
       const td = document.getElementById('timeline-time-display');
       const badge = document.getElementById('inspector-frame-badge');
+      const fStr = String(state.currentFrame).padStart(2, '0');
       if (fd) fd.textContent = fStr;
       if (td) td.textContent = (state.currentFrame / state.fps).toFixed(2) + 's';
-      if (badge) badge.textContent = `F ${fStr} / ${TOTAL_FRAMES}`;
+      if (badge) badge.textContent = `F ${fStr} / ${getTotalFrames()}`;
     }
 
-    function startScrub(frame) { state.scrubbing = true; goToFrame(frame); }
-    function goToFrame(frame) {
-      state.currentFrame = Math.max(1, Math.min(TOTAL_FRAMES, frame));
-      updatePlayheadUI(); renderInspector(); renderTimeline(); syncCelStretchToCurrentFrame(); renderStage();
+    function startScrub(frame) {
+      state.scrubbing = true;
+      goToFrame(frame);
     }
+
+    function goToFrame(frame) {
+      state.currentFrame = Math.max(1, Math.min(getTotalFrames(), frame));
+      updatePlayheadUI();
+      renderInspector();
+      renderTimeline();
+      syncCelStretchToCurrentFrame();
+      renderStage();
+    }
+
     function stepFrame(delta) {
       let next = state.currentFrame + delta;
-      if (next > TOTAL_FRAMES) next = 1;
-      if (next < 1) next = TOTAL_FRAMES;
+      if (next > getTotalFrames()) next = 1;
+      if (next < 1) next = getTotalFrames();
       goToFrame(next);
     }
-    function toggleLoop() { state.loop = !state.loop; }
-    function changeFPS(val) { state.fps = Number(val) || 24; updatePlayheadUI(); }
+
+    function toggleLoop() {
+      state.loop = !state.loop;
+      const btn = document.getElementById('loop-btn');
+      if (btn) {
+        btn.className = state.loop
+          ? 'ml-1 px-2 py-1 rounded-lg text-[11px] font-medium bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 transition'
+          : 'ml-1 px-2 py-1 rounded-lg text-[11px] font-medium bg-[#1a1f29] text-slate-400 border border-[#2a303c] transition';
+      }
+    }
+
+    function changeFPS(val) {
+      state.fps = Number(val) || 24;
+      updatePlayheadUI();
+      if (state.isPlaying) {
+        togglePlay();
+        togglePlay();
+      }
+    }
 
     function startAudioPlaybackFromFrame(frame) {
       stopAudioPlayback();
       if (!state.audio.buffer || state.audio.muted) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
         const offset = Math.max(0, (frame - 1) / state.fps);
         if (offset >= state.audio.buffer.duration) return;
         const src = audioCtx.createBufferSource();
         src.buffer = state.audio.buffer;
-        src.connect(audioCtx.destination);
+        const gain = audioCtx.createGain();
+        gain.gain.value = state.audio.volume;
+        src.connect(gain).connect(audioCtx.destination);
         src.start(0, offset);
         activeAudioSource = src;
       } catch {}
     }
+
     function stopAudioPlayback() {
-      if (activeAudioSource) { try { activeAudioSource.stop(); } catch {} activeAudioSource = null; }
+      if (activeAudioSource) {
+        try { activeAudioSource.stop(); } catch {}
+        activeAudioSource = null;
+      }
     }
+
+    function toggleAudioMute() {
+      state.audio.muted = !state.audio.muted;
+      if (state.audio.muted) stopAudioPlayback();
+      renderTimeline();
+    }
+
     function togglePlay() {
       state.isPlaying = !state.isPlaying;
       const icon = document.getElementById('play-icon');
       const text = document.getElementById('play-text');
       if (state.isPlaying) {
-        if (icon) icon.textContent = '⏸'; if (text) text.textContent = 'Pause';
+        if (icon) icon.textContent = '⏸';
+        if (text) text.textContent = 'Pause';
         startAudioPlaybackFromFrame(state.currentFrame);
         playTimer = setInterval(() => {
-          if (state.currentFrame >= TOTAL_FRAMES) {
-            if (state.loop) { goToFrame(1); startAudioPlaybackFromFrame(1); } else togglePlay();
-          } else goToFrame(state.currentFrame + 1);
+          if (state.currentFrame >= getTotalFrames()) {
+            if (state.loop) {
+              goToFrame(1);
+              startAudioPlaybackFromFrame(1);
+            } else {
+              togglePlay();
+            }
+          } else {
+            goToFrame(state.currentFrame + 1);
+          }
         }, 1000 / state.fps);
       } else {
-        if (icon) icon.textContent = '▶'; if (text) text.textContent = 'Play';
-        clearInterval(playTimer); stopAudioPlayback(); renderStage();
+        if (icon) icon.textContent = '▶';
+        if (text) text.textContent = 'Play';
+        clearInterval(playTimer);
+        stopAudioPlayback();
+        renderStage();
       }
     }
 
-    function triggerAudioUpload() { document.getElementById('audio-file-input')?.click(); }
+    // ==================== AUDIO UPLOAD ====================
+    function triggerAudioUpload() {
+      document.getElementById('audio-file-input')?.click();
+    }
+
     async function handleAudioFileSelected(e) {
       const file = e.target.files?.[0];
       if (!file) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const buf = await audioCtx.decodeAudioData(await file.arrayBuffer());
+        const arr = await file.arrayBuffer();
+        const buf = await audioCtx.decodeAudioData(arr);
         const data = buf.getChannelData(0);
         const peaks = [];
-        const spf = Math.max(1, Math.floor(buf.sampleRate / state.fps));
-        for (let f = 0; f < TOTAL_FRAMES; f++) {
+        const samplesPerFrame = Math.max(1, Math.floor(buf.sampleRate / state.fps));
+        for (let f = 0; f < getTotalFrames(); f++) {
+          const start = f * samplesPerFrame;
           let max = 0;
-          for (let i = f * spf; i < Math.min(data.length, (f + 1) * spf); i += 32) {
-            if (Math.abs(data[i]) > max) max = Math.abs(data[i]);
+          for (let i = start; i < Math.min(data.length, start + samplesPerFrame); i += 32) {
+            const v = Math.abs(data[i]);
+            if (v > max) max = v;
           }
           peaks.push(max);
         }
-        state.audio = { ...state.audio, buffer: buf, name: file.name, peaks, duration: buf.duration };
+        state.audio.buffer = buf;
+        state.audio.name = file.name;
+        state.audio.peaks = peaks;
+        state.audio.duration = buf.duration;
         renderTimeline();
         showToast(`Loaded audio: ${file.name}`);
-      } catch { showToast('Could not decode audio file'); }
+      } catch {
+        showToast('Could not decode audio file');
+      }
     }
 
+    // ==================== TUTORIAL MODAL ====================
     const TUTORIAL_STEPS = [
-      { title: '1. Keyframe Motion', body: '<p>Drag Motion layers on stage with Auto-Key enabled to tween smoothly.</p>' },
-      { title: '2. Cel Drawing', body: '<p>Add a Cel layer, draw with Brush (B), and toggle Onion Skin (O).</p>' },
-      { title: '3. Audio Sync', body: '<p>Upload MP3/WAV audio to inspect its waveform across the dope sheet.</p>' },
-      { title: '4. Cloud & Export', body: '<p>Save to Firestore or export as WebM, PNG, or JSON.</p>' }
+      {
+        title: '1. Keyframe Motion',
+        body: `<p class="leading-relaxed">Select any <strong class="text-indigo-300">Motion layer</strong> (Orb, Rect, or Text), pick a frame on the bottom timeline, and drag the object on stage. With <strong class="text-rose-300">Auto-Key</strong> active, AnimForge automatically inserts a diamond keyframe and tweens the motion smoothly.</p>`
+      },
+      {
+        title: '2. Cel Drawing',
+        body: `<p class="leading-relaxed">Click <strong class="text-pink-300">+ Cel Layer</strong> and switch to the <strong class="text-pink-300">Brush (B)</strong> tool to hand-draw frame-by-frame effects. Toggle <strong class="text-indigo-300">Onion Skin</strong> to see the previous frame in red and the next frame in blue.</p>`
+      },
+      {
+        title: '3. Audio Sync',
+        body: `<p class="leading-relaxed">Click <strong class="text-emerald-300">+ Audio</strong> to import an MP3 or WAV track. Its waveform renders directly across the top row of the Dope Sheet so you can time hits and beats to exact frames.</p>`
+      },
+      {
+        title: '4. Cloud & Export',
+        body: `<p class="leading-relaxed">Click <strong class="text-emerald-300">☁ Save</strong> to store your project in Firestore, or click <strong class="text-indigo-300">Export</strong> to render a video, PNG frame, or JSON project backup.</p>`
+      }
     ];
+
     function openTutorial(step = 0) {
       state.tutorialStep = step;
       const modal = document.getElementById('tutorial-modal');
-      modal?.classList.remove('hidden'); modal?.classList.add('flex');
-      document.getElementById('tutorial-step-tabs').innerHTML = TUTORIAL_STEPS.map((s, i) => `<button onclick="openTutorial(${i})" class="py-2.5 px-2 border-b-2 ${i === step ? 'border-indigo-500 text-white bg-indigo-500/10' : 'border-transparent text-slate-400'}">${s.title}</button>`).join('');
-      document.getElementById('tutorial-body').innerHTML = TUTORIAL_STEPS[step].body;
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderTutorialStep();
     }
-    function closeTutorial() { document.getElementById('tutorial-modal')?.classList.add('hidden'); localStorage.setItem('animforge_tutorial_seen', '1'); }
-    function dismissWelcomeBanner() { document.getElementById('welcome-banner')?.classList.add('hidden'); localStorage.setItem('animforge_tutorial_seen', '1'); }
-    function prevTutorialStep() { if (state.tutorialStep > 0) openTutorial(state.tutorialStep - 1); }
-    function nextTutorialStep() { if (state.tutorialStep < TUTORIAL_STEPS.length - 1) openTutorial(state.tutorialStep + 1); else closeTutorial(); }
 
-    function openExportModal() { document.getElementById('export-modal')?.classList.remove('hidden'); document.getElementById('export-modal')?.classList.add('flex'); }
-    function closeExportModal() { document.getElementById('export-modal')?.classList.add('hidden'); }
+    function closeTutorial() {
+      const modal = document.getElementById('tutorial-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      localStorage.setItem('animforge_tutorial_seen', '1');
+    }
+
+    function dismissWelcomeBanner() {
+      document.getElementById('welcome-banner')?.classList.add('hidden');
+      localStorage.setItem('animforge_tutorial_seen', '1');
+    }
+
+    function renderTutorialStep() {
+      const tabs = document.getElementById('tutorial-step-tabs');
+      const body = document.getElementById('tutorial-body');
+      if (!tabs || !body) return;
+      tabs.innerHTML = TUTORIAL_STEPS.map((s, idx) => `
+        <button onclick="openTutorial(${idx})" class="py-2.5 px-2 text-center border-b-2 transition ${
+          idx === state.tutorialStep ? 'border-indigo-500 text-white bg-indigo-500/10' : 'border-transparent text-slate-400 hover:text-slate-200'
+        }">${s.title}</button>
+      `).join('');
+      body.innerHTML = TUTORIAL_STEPS[state.tutorialStep].body;
+      const nextBtn = document.getElementById('tut-next-btn');
+      if (nextBtn) nextBtn.textContent = state.tutorialStep === TUTORIAL_STEPS.length - 1 ? 'Finish ✓' : 'Next →';
+    }
+
+    function prevTutorialStep() {
+      if (state.tutorialStep > 0) openTutorial(state.tutorialStep - 1);
+    }
+
+    function nextTutorialStep() {
+      if (state.tutorialStep < TUTORIAL_STEPS.length - 1) openTutorial(state.tutorialStep + 1);
+      else closeTutorial();
+    }
+
+    // ==================== EXPORT MODAL & ACTIONS ====================
+    function openExportModal() {
+      const modal = document.getElementById('export-modal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeExportModal() {
+      const modal = document.getElementById('export-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
     function exportCurrentFramePNG() {
       renderStage(ctx, false);
       const a = document.createElement('a');
@@ -1599,95 +2376,373 @@
       a.href = canvas.toDataURL('image/png');
       a.click();
       renderStage(ctx, true);
+      showToast('Exported PNG frame');
     }
+
     function exportProjectJSON() {
-      const blob = new Blob([JSON.stringify(buildSerializableProject(), null, 2)], { type: 'application/json' });
+      const payload = buildSerializableProject();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.download = 'animforge-project.json';
       a.href = URL.createObjectURL(blob);
       a.click();
+      showToast('Exported project JSON');
     }
+
     function exportVideoWebM() {
       if (state.isPlaying) togglePlay();
+      const statusBox = document.getElementById('export-status');
+      const statusText = document.getElementById('export-status-text');
+      const pctEl = document.getElementById('export-percent');
+      const bar = document.getElementById('export-progress-bar');
+      if (statusBox) statusBox.classList.remove('hidden');
+
       const stream = canvas.captureStream(state.fps);
       const chunks = [];
-      const rec = new MediaRecorder(stream, { mimeType: 'video/webm' });
-      rec.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
-      rec.onstop = () => {
+      const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+      recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: 'video/webm' });
         const a = document.createElement('a');
         a.download = 'animforge-animation.webm';
-        a.href = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
+        a.href = URL.createObjectURL(blob);
         a.click();
+        if (statusBox) statusBox.classList.add('hidden');
         renderStage(ctx, true);
+        showToast('Video export complete!');
       };
-      rec.start();
+
+      recorder.start();
       let f = 1;
-      const t = setInterval(() => {
-        state.currentFrame = f++;
+      const timer = setInterval(() => {
+        state.currentFrame = f;
         renderStage(ctx, false);
-        if (f > TOTAL_FRAMES) { clearInterval(t); rec.stop(); }
+        const pct = Math.round((f / getTotalFrames()) * 100);
+        if (statusText) statusText.textContent = `Rendering Frame ${f}/${getTotalFrames()}...`;
+        if (pctEl) pctEl.textContent = pct + '%';
+        if (bar) bar.style.width = pct + '%';
+        f++;
+        if (f > getTotalFrames()) {
+          clearInterval(timer);
+          recorder.stop();
+        }
       }, 1000 / state.fps);
     }
 
-    // ==================== CONTEXT MENU & KEYBOARD ====================
+    // ==================== CONTEXT MENU (RIGHT CLICK) ====================
     const ctxMenuEl = document.getElementById('ctx-menu');
-    function hideContextMenu() { if (ctxMenuEl) { ctxMenuEl.classList.add('hidden'); ctxMenuEl.innerHTML = ''; } }
+    let copiedKeyframe = null;
+
+    function hideContextMenu() {
+      if (!ctxMenuEl) return;
+      ctxMenuEl.classList.add('hidden');
+      ctxMenuEl.innerHTML = '';
+    }
+
+    function showContextMenu(x, y, items) {
+      if (!ctxMenuEl) return;
+      ctxMenuEl.innerHTML = items.map(item => {
+        if (item.type === 'sep') return '<div class="ctx-sep"></div>';
+        if (item.type === 'label') return `<div class="ctx-label">${item.text}</div>`;
+        const disabledAttr = item.disabled ? 'disabled' : '';
+        const kbd = item.shortcut ? `<span class="font-mono-code text-[10px] text-slate-400">${item.shortcut}</span>` : '';
+        return `<button class="ctx-item" data-ctx-action="${item.id}" ${disabledAttr}>
+          <span class="flex items-center gap-2"><span>${item.icon || ''}</span><span>${item.label}</span></span>
+          ${kbd}
+        </button>`;
+      }).join('');
+
+      ctxMenuEl.classList.remove('hidden');
+      const rect = ctxMenuEl.getBoundingClientRect();
+      const clampedX = Math.min(x, window.innerWidth - rect.width - 10);
+      const clampedY = Math.min(y, window.innerHeight - rect.height - 10);
+      ctxMenuEl.style.left = Math.max(10, clampedX) + 'px';
+      ctxMenuEl.style.top = Math.max(10, clampedY) + 'px';
+
+      ctxMenuEl.querySelectorAll('[data-ctx-action]').forEach((btn, idx) => {
+        const entry = items.filter(i => i.type !== 'sep' && i.type !== 'label')[idx];
+        if (!entry || entry.disabled) return;
+        btn.addEventListener('click', () => {
+          hideContextMenu();
+          entry.action();
+        });
+      });
+    }
+
+    function copyCurrentKeyframe() {
+      const layer = getSelectedLayer();
+      if (!layer || layer.type !== 'motion') return showToast('Select a Motion layer first');
+      const tr = getInterpolatedTransform(layer, state.currentFrame);
+      copiedKeyframe = { ...tr };
+      showToast(`Copied transform from F${state.currentFrame}`);
+    }
+
+    function pasteKeyframeAtCurrent() {
+      const layer = getSelectedLayer();
+      if (!layer || layer.type !== 'motion') return showToast('Select a Motion layer first');
+      if (!copiedKeyframe) return showToast('No copied transform to paste');
+      setKeyframeAt(layer, state.currentFrame, copiedKeyframe);
+      renderTimeline();
+      renderInspector();
+      renderStage();
+      showToast(`Pasted keyframe at F${state.currentFrame}`);
+    }
+
+    function centerSelectedMotionLayer() {
+      const layer = getSelectedLayer();
+      if (!layer || layer.type !== 'motion') return;
+      if (state.autoKey || layer.keyframes.some(k => k.frame === state.currentFrame)) {
+        setKeyframeAt(layer, state.currentFrame, { x: CANVAS_W / 2, y: CANVAS_H / 2 });
+      } else if (layer.keyframes[0]) {
+        layer.keyframes[0].x = CANVAS_W / 2;
+        layer.keyframes[0].y = CANVAS_H / 2;
+      }
+      renderInspector();
+      renderTimeline();
+      renderStage();
+      showToast('Centered layer on stage');
+    }
+
+    function resetSelectedMotionTransform() {
+      const layer = getSelectedLayer();
+      if (!layer || layer.type !== 'motion') return;
+      const defaults = { x: CANVAS_W / 2, y: CANVAS_H / 2, scaleX: 1, scaleY: 1, rotation: 0, opacity: 1 };
+      if (state.autoKey || layer.keyframes.some(k => k.frame === state.currentFrame)) {
+        setKeyframeAt(layer, state.currentFrame, defaults);
+      } else if (layer.keyframes[0]) {
+        Object.assign(layer.keyframes[0], defaults);
+      }
+      renderInspector();
+      renderTimeline();
+      renderStage();
+      showToast('Reset transform');
+    }
+
+    // Stage right-click menu
     canvas.addEventListener('contextmenu', (e) => {
       e.preventDefault();
-      if (!ctxMenuEl) return;
-      ctxMenuEl.innerHTML = `
-        <div class="ctx-label">Frame ${state.currentFrame}</div>
-        <button class="ctx-item" onclick="hideContextMenu();setTool('brush')"><span>✎ Brush</span><span class="font-mono-code text-[10px]">B</span></button>
-        <button class="ctx-item" onclick="hideContextMenu();setTool('eraser')"><span>⌫ Eraser</span><span class="font-mono-code text-[10px]">E</span></button>
-        <button class="ctx-item" onclick="hideContextMenu();undoCelStroke()"><span>↶ Undo</span><span class="font-mono-code text-[10px]">Ctrl+Z</span></button>
-        <button class="ctx-item" onclick="hideContextMenu();redoCelStroke()"><span>↷ Redo</span><span class="font-mono-code text-[10px]">Ctrl+Y</span></button>
-      `;
-      ctxMenuEl.style.left = Math.min(e.clientX, window.innerWidth - 220) + 'px';
-      ctxMenuEl.style.top = Math.min(e.clientY, window.innerHeight - 160) + 'px';
-      ctxMenuEl.classList.remove('hidden');
-    });
-    document.addEventListener('pointerdown', (e) => { if (ctxMenuEl && !ctxMenuEl.contains(e.target)) hideContextMenu(); });
+      const pt = getCanvasCoords(e);
+      let hitLayer = null;
+      for (let i = 0; i < state.layers.length; i++) {
+        const l = state.layers[i];
+        if (!l.visible || l.type !== 'motion') continue;
+        const tr = getInterpolatedTransform(l, state.currentFrame);
+        const hw = (l.width * tr.scaleX) / 2 + 16;
+        const hh = (l.height * tr.scaleY) / 2 + 16;
+        if (Math.abs(pt.x - tr.x) <= hw && Math.abs(pt.y - tr.y) <= hh) {
+          hitLayer = l;
+          break;
+        }
+      }
+      if (hitLayer) {
+        state.selectedLayerId = hitLayer.id;
+        renderLayers();
+        renderInspector();
+        renderTimeline();
+        renderStage();
+      }
 
+      const layer = getSelectedLayer();
+      const isMotion = layer && layer.type === 'motion';
+      const isCel = layer && layer.type === 'cel';
+
+      const items = [
+        { type: 'label', text: hitLayer ? `Object: ${hitLayer.name}` : `Stage · Frame ${state.currentFrame}` },
+        { id: 'tool-brush', icon: '✎', label: 'Switch to Brush', shortcut: 'B', action: () => setTool('brush') },
+        { id: 'tool-eraser', icon: '⌫', label: 'Switch to Eraser', shortcut: 'E', action: () => setTool('eraser') },
+        { id: 'tool-select', icon: '↖', label: 'Switch to Select', shortcut: 'V', action: () => setTool('select') },
+        { type: 'sep' },
+        { id: 'undo', icon: '↶', label: 'Undo Cel Stroke', shortcut: 'Ctrl+Z', disabled: state.celHistory.length === 0, action: undoCelStroke },
+        { id: 'redo', icon: '↷', label: 'Redo Cel Stroke', shortcut: 'Ctrl+Y', disabled: state.celRedoStack.length === 0, action: redoCelStroke },
+        { id: 'dup-cel', icon: '❐', label: 'Duplicate Prev Cel', shortcut: 'D', disabled: !isCel, action: duplicatePrevCel },
+        { id: 'clear-cel', icon: '🗑', label: 'Clear Frame Cel', shortcut: 'Del', disabled: !isCel, action: clearCurrentCel },
+        { type: 'sep' },
+        { id: 'add-kf', icon: '◆', label: 'Toggle Keyframe Here', disabled: !isMotion, action: addOrToggleKeyframeAtCurrent },
+        { id: 'copy-kf', icon: '📋', label: 'Copy Transform', disabled: !isMotion, action: copyCurrentKeyframe },
+        { id: 'paste-kf', icon: '📌', label: 'Paste Keyframe', disabled: !isMotion || !copiedKeyframe, action: pasteKeyframeAtCurrent },
+        { id: 'center-l', icon: '⊕', label: 'Center on Stage', disabled: !isMotion, action: centerSelectedMotionLayer },
+        { id: 'reset-l', icon: '↺', label: 'Reset Transform', disabled: !isMotion, action: resetSelectedMotionTransform },
+        { type: 'sep' },
+        { id: 'onion', icon: '🧅', label: state.onionSkin ? 'Disable Onion Skin' : 'Enable Onion Skin', shortcut: 'O', action: () => { toggleOnionSkin(); showToast(state.onionSkin ? 'Onion Skin ON' : 'Onion Skin OFF'); } },
+        { id: 'export-png', icon: '🖼️', label: 'Export Frame PNG', action: exportCurrentFramePNG }
+      ];
+      showContextMenu(e.clientX, e.clientY, items);
+    });
+
+    // Layer list right-click menu
+    document.getElementById('layer-list')?.addEventListener('contextmenu', (e) => {
+      const row = e.target.closest('[onclick^="selectLayer"]');
+      if (!row) return;
+      e.preventDefault();
+      const match = row.getAttribute('onclick')?.match(/selectLayer\('([^']+)'\)/);
+      const id = match ? match[1] : null;
+      if (!id) return;
+      selectLayer(id);
+      const layer = state.layers.find(l => l.id === id);
+      if (!layer) return;
+
+      showContextMenu(e.clientX, e.clientY, [
+        { type: 'label', text: `Layer: ${layer.name}` },
+        { id: 'vis', icon: layer.visible ? '🚫' : '👁️', label: layer.visible ? 'Hide Layer' : 'Show Layer', action: () => toggleLayerVisibility(id) },
+        { id: 'up', icon: '↑', label: 'Move Layer Up', action: () => moveLayerOrder(-1) },
+        { id: 'down', icon: '↓', label: 'Move Layer Down', action: () => moveLayerOrder(1) },
+        { type: 'sep' },
+        { id: 'new-cel', icon: '✎', label: 'New Cel Layer Above', shortcut: 'C', action: addCelLayer },
+        { id: 'new-orb', icon: '◆', label: 'New Motion Orb Above', action: () => addMotionLayer('circle') },
+        { type: 'sep' },
+        { id: 'del', icon: '✕', label: 'Delete Layer', disabled: state.layers.length <= 1, action: deleteSelectedLayer }
+      ]);
+    });
+
+    // Timeline right-click menu
+    document.getElementById('timeline-scroll-area')?.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      const scrollArea = document.getElementById('timeline-scroll-area');
+      const rect = scrollArea.getBoundingClientRect();
+      const xInGrid = e.clientX - rect.left + scrollArea.scrollLeft;
+      const frame = Math.max(1, Math.min(getTotalFrames(), Math.floor(xInGrid / FRAME_COL_WIDTH) + 1));
+      goToFrame(frame);
+
+      const layer = getSelectedLayer();
+      const isMotion = layer && layer.type === 'motion';
+      const isCel = layer && layer.type === 'cel';
+
+      showContextMenu(e.clientX, e.clientY, [
+        { type: 'label', text: `Timeline · Frame ${frame}` },
+        { id: 'kf', icon: '◆', label: 'Toggle Keyframe', disabled: !isMotion, action: addOrToggleKeyframeAtCurrent },
+        { id: 'paste', icon: '📌', label: 'Paste Keyframe', disabled: !isMotion || !copiedKeyframe, action: pasteKeyframeAtCurrent },
+        { id: 'dup', icon: '❐', label: 'Duplicate Prev Cel', disabled: !isCel, action: duplicatePrevCel },
+        { id: 'clr', icon: '🗑', label: 'Clear Frame Cel', disabled: !isCel, action: clearCurrentCel },
+        { type: 'sep' },
+        { id: 'play', icon: state.isPlaying ? '⏸' : '▶', label: state.isPlaying ? 'Pause Playback' : 'Play from Here', shortcut: 'Space', action: togglePlay },
+        { id: 'audio', icon: '♪', label: 'Upload Audio Track', action: triggerAudioUpload }
+      ]);
+    });
+
+    document.addEventListener('pointerdown', (e) => {
+      if (ctxMenuEl && !ctxMenuEl.contains(e.target)) hideContextMenu();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') hideContextMenu();
+    });
+
+    // ==================== KEYBOARD SHORTCUTS ====================
     window.addEventListener('keydown', (e) => {
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
       const mod = e.ctrlKey || e.metaKey;
-      if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redoCelStroke() : undoCelStroke(); return; }
-      if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); redoCelStroke(); return; }
+
+      // Undo / Redo drawing strokes
+      if (mod && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) redoCelStroke();
+        else undoCelStroke();
+        return;
+      }
+      if (mod && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        redoCelStroke();
+        return;
+      }
+
       if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
-      else if (e.key.toLowerCase() === 'v') setTool('select');
-      else if (e.key.toLowerCase() === 'b') setTool('brush');
-      else if (e.key.toLowerCase() === 'e') setTool('eraser');
-      else if (e.key.toLowerCase() === 'l') setTool('line');
-      else if (e.key.toLowerCase() === 'r') setTool('rect');
+      else if (e.key === 'v' || e.key === 'V') setTool('select');
+      else if (e.key === 'b' || e.key === 'B') setTool('brush');
+      else if (e.key === 'e' || e.key === 'E') setTool('eraser');
+      else if (e.key === 'l' || e.key === 'L') setTool('line');
+      else if (e.key === 'r' || e.key === 'R') setTool('rect');
       else if (e.key === '[') adjustBrushSize(-2);
       else if (e.key === ']') adjustBrushSize(2);
-      else if (e.key.toLowerCase() === 'o') toggleOnionSkin();
-      else if (e.key.toLowerCase() === 'd') duplicatePrevCel();
+      else if (e.key === 'o' || e.key === 'O') { toggleOnionSkin(); showToast(state.onionSkin ? 'Onion Skin ON (O)' : 'Onion Skin OFF (O)'); }
+      else if (e.key === 'd' || e.key === 'D') duplicatePrevCel();
+      else if (e.key === 'c' || e.key === 'C') addCelLayer();
+      else if (e.key === 'Backspace' || e.key === 'Delete') {
+        const l = getSelectedLayer();
+        if (l && l.type === 'cel') { e.preventDefault(); clearCurrentCel(); }
+      }
+      else if (/^[1-8]$/.test(e.key)) selectBrushSwatch(Number(e.key) - 1);
       else if (e.key === ',' || e.key === 'ArrowLeft') stepFrame(-1);
       else if (e.key === '.' || e.key === 'ArrowRight') stepFrame(1);
     });
 
-    // ==================== AUTH, PROJECTS & COLOR WHEEL ====================
+    // ==================== AUTH & CLOUD SESSION ====================
+    const USERS_STORAGE_KEY = 'animforge_accounts_v1';
     const SESSION_STORAGE_KEY = 'animforge_active_session_v1';
+
+    function getStoredAccounts() {
+      try { return JSON.parse(localStorage.getItem(USERS_STORAGE_KEY) || '{}'); }
+      catch { return {}; }
+    }
+
+    function saveStoredAccounts(accounts) {
+      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(accounts));
+    }
+
+    async function hashPassword(password) {
+      const data = new TextEncoder().encode(password + '_animforge_salt');
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
     function switchAuthTab(mode) {
       state.authMode = mode;
       const isSignup = mode === 'signup';
-      document.getElementById('auth-name-group')?.classList.toggle('hidden', !isSignup);
-      document.getElementById('auth-form-title').textContent = isSignup ? 'Create your Studio Account' : 'Welcome back to AnimForge';
-      document.getElementById('auth-submit-btn').textContent = isSignup ? 'Create Account & Enter Studio' : 'Sign In & Open Studio';
+      const tabSignup = document.getElementById('gate-tab-signup');
+      const tabSignin = document.getElementById('gate-tab-signin');
+      const nameGroup = document.getElementById('auth-name-group');
+      const title = document.getElementById('auth-form-title');
+      const subtitle = document.getElementById('auth-form-subtitle');
+      const submitBtn = document.getElementById('auth-submit-btn');
+      const errBox = document.getElementById('auth-error-box');
+
+      errBox.classList.add('hidden');
+      if (isSignup) {
+        tabSignup.className = 'py-2 rounded-lg bg-indigo-600 text-white shadow transition';
+        tabSignin.className = 'py-2 rounded-lg text-slate-400 hover:text-white transition';
+        nameGroup.classList.remove('hidden');
+        title.textContent = 'Create your Studio Account';
+        subtitle.textContent = 'Sign up to unlock the full 2D animation editor & save your workspace.';
+        submitBtn.textContent = 'Create Account & Enter Studio';
+      } else {
+        tabSignin.className = 'py-2 rounded-lg bg-indigo-600 text-white shadow transition';
+        tabSignup.className = 'py-2 rounded-lg text-slate-400 hover:text-white transition';
+        nameGroup.classList.add('hidden');
+        title.textContent = 'Welcome back to AnimForge';
+        subtitle.textContent = 'Sign in with your account to access the animation studio.';
+        submitBtn.textContent = 'Sign In & Open Studio';
+      }
     }
-    function openAuthModal(mode) { switchAuthTab(mode); document.getElementById('auth-email')?.focus(); }
-    function showAuthError(msg) { const b = document.getElementById('auth-error-box'); if (b) { b.textContent = msg; b.classList.remove('hidden'); } }
+
+    function openAuthModal(mode) {
+      switchAuthTab(mode);
+      document.getElementById('auth-email')?.focus();
+    }
+
+    function showAuthError(msg) {
+      const errBox = document.getElementById('auth-error-box');
+      if (!errBox) return;
+      errBox.textContent = msg;
+      errBox.classList.remove('hidden');
+    }
 
     function completeSignIn(user) {
       state.currentUser = user;
       localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(user));
+
       document.getElementById('user-display-name').textContent = user.name || 'Creator';
       document.getElementById('user-avatar-badge').textContent = ((user.name || 'U')[0] || 'U').toUpperCase();
-      document.getElementById('landing-gate')?.classList.add('hidden');
-      initDemoProject(); fitStageCanvas(); renderLayers(); renderInspector(); renderTimeline(); renderStage();
-      if (!localStorage.getItem('animforge_tutorial_seen')) document.getElementById('welcome-banner')?.classList.remove('hidden');
-      setTimeout(() => ensureActiveProjectForUser(), 250);
+      document.getElementById('landing-gate').classList.add('hidden');
+
+      initDemoProject();
+      fitStageCanvas();
+      renderLayers();
+      renderInspector();
+      renderTimeline();
+      renderStage();
+
+      if (!localStorage.getItem('animforge_tutorial_seen')) {
+        document.getElementById('welcome-banner').classList.remove('hidden');
+      }
+      setTimeout(() => { ensureActiveProjectForUser(); }, 250);
     }
 
     async function handleAuthSubmit(e) {
@@ -1695,44 +2750,122 @@
       const email = document.getElementById('auth-email').value.trim().toLowerCase();
       const password = document.getElementById('auth-password').value;
       const nameInput = document.getElementById('auth-name').value.trim();
+
+      if (!email || password.length < 6) {
+        showAuthError('Please enter a valid email and a password of at least 6 characters.');
+        return;
+      }
+
       if (window.AnimForgeAuth) {
         try {
           const fbUser = state.authMode === 'signup'
             ? await window.AnimForgeAuth.signUp(email, password, nameInput)
             : await window.AnimForgeAuth.signIn(email, password);
-          completeSignIn({ uid: fbUser.uid, email: fbUser.email, name: fbUser.displayName || nameInput || email.split('@')[0] });
-        } catch (err) { showAuthError(err.message || 'Authentication failed.'); }
+          const displayName = fbUser.displayName || nameInput || email.split('@')[0];
+          completeSignIn({ uid: fbUser.uid, email: fbUser.email, name: displayName });
+          showToast(state.authMode === 'signup' ? `Account created! Welcome, ${displayName}` : `Welcome back, ${displayName}!`);
+          return;
+        } catch (err) {
+          showAuthError(err.message || 'Authentication failed.');
+          return;
+        }
+      }
+
+      const accounts = getStoredAccounts();
+      const pwHash = await hashPassword(password);
+
+      if (state.authMode === 'signup') {
+        if (accounts[email]) {
+          showAuthError('An account with this email already exists. Please sign in instead.');
+          return;
+        }
+        const displayName = nameInput || email.split('@')[0];
+        const userRecord = {
+          uid: 'usr_' + uid('id'),
+          email,
+          name: displayName,
+          pwHash,
+          createdAt: Date.now()
+        };
+        accounts[email] = userRecord;
+        saveStoredAccounts(accounts);
+        completeSignIn({ uid: userRecord.uid, email: userRecord.email, name: userRecord.name });
+        showToast(`Account created! Welcome, ${displayName}`);
       } else {
-        completeSignIn({ uid: 'local_' + uid('u'), email, name: nameInput || email.split('@')[0] });
+        const existing = accounts[email];
+        if (!existing || existing.pwHash !== pwHash) {
+          showAuthError('Invalid email or password. Please check your credentials or create an account.');
+          return;
+        }
+        completeSignIn({ uid: existing.uid, email: existing.email, name: existing.name });
+        showToast(`Welcome back, ${existing.name}!`);
       }
     }
 
     async function handleGoogleSignIn() {
-      if (!window.AnimForgeAuth?.signInWithGoogle) return showAuthError('Google Sign-In is still initializing.');
+      const errBox = document.getElementById('auth-error-box');
+      if (errBox) errBox.classList.add('hidden');
+
+      if (!window.AnimForgeAuth || !window.AnimForgeAuth.signInWithGoogle) {
+        showAuthError('Google Sign-In is still initializing. Please wait a second and try again.');
+        return;
+      }
+
+      const btn = document.getElementById('google-signin-btn');
+      if (btn) btn.disabled = true;
+
       try {
         const fbUser = await window.AnimForgeAuth.signInWithGoogle();
-        completeSignIn({ uid: fbUser.uid, email: fbUser.email || '', name: fbUser.displayName || 'Creator' });
-      } catch (err) { if (err?.code !== 'auth/popup-closed-by-user') showAuthError(err.message || 'Google Sign-In failed.'); }
+        const displayName = fbUser.displayName || (fbUser.email ? fbUser.email.split('@')[0] : 'Creator');
+        completeSignIn({ uid: fbUser.uid, email: fbUser.email || '', name: displayName });
+        showToast(`Signed in with Google as ${displayName}`);
+      } catch (err) {
+        if (err && err.code !== 'auth/popup-closed-by-user') {
+          showAuthError(err.message || 'Google Sign-In failed.');
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     }
 
     async function signOutUser() {
       if (state.isPlaying) togglePlay();
       stopAudioPlayback();
-      if (window.AnimForgeAuth) { try { await window.AnimForgeAuth.signOut(); } catch {} }
+      closeTutorial();
+      closeExportModal();
+      if (window.AnimForgeAuth) {
+        try { await window.AnimForgeAuth.signOut(); } catch {}
+      }
       state.currentUser = null;
       localStorage.removeItem(SESSION_STORAGE_KEY);
-      document.getElementById('landing-gate')?.classList.remove('hidden');
+      document.getElementById('auth-password').value = '';
+      switchAuthTab('signin');
+      document.getElementById('landing-gate').classList.remove('hidden');
+      showToast('Signed out of AnimForge Studio');
     }
 
     function restoreUserSession() {
       if (window.AnimForgeAuth) {
         window.AnimForgeAuth.onChange((fbUser) => {
-          if (fbUser && !state.currentUser) completeSignIn({ uid: fbUser.uid, email: fbUser.email, name: fbUser.displayName || fbUser.email.split('@')[0] });
+          if (fbUser && !state.currentUser) {
+            completeSignIn({
+              uid: fbUser.uid,
+              email: fbUser.email,
+              name: fbUser.displayName || fbUser.email.split('@')[0],
+            });
+          } else if (!fbUser && state.currentUser) {
+            state.currentUser = null;
+            localStorage.removeItem(SESSION_STORAGE_KEY);
+            document.getElementById('landing-gate').classList.remove('hidden');
+          }
         });
       }
       try {
         const saved = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) || 'null');
-        if (saved?.email && saved?.uid) { completeSignIn(saved); return true; }
+        if (saved && saved.email && saved.uid) {
+          completeSignIn(saved);
+          return true;
+        }
       } catch {}
       return false;
     }
@@ -1741,169 +2874,537 @@
       const el = document.getElementById('active-project-label');
       if (el) el.textContent = state.currentProjectTitle || 'Untitled Project';
     }
+
     async function renameActiveProject() {
-      const next = prompt('Rename project:', state.currentProjectTitle);
-      if (!next?.trim()) return;
-      state.currentProjectTitle = next.trim();
+      const current = state.currentProjectTitle || 'Untitled Project';
+      const nextTitle = prompt('Rename project:', current);
+      if (!nextTitle || !nextTitle.trim()) return;
+      const trimmed = nextTitle.trim();
+      state.currentProjectTitle = trimmed;
       updateActiveProjectLabel();
+
       if (state.currentUser && window.AnimForgeDB) {
-        const id = state.currentProjectId || ('proj_' + uid('doc'));
-        state.currentProjectId = id;
-        await window.AnimForgeDB.saveProject(id, state.currentUser.uid, { title: state.currentProjectTitle });
+        const targetId = state.currentProjectId || ('proj_' + uid('doc'));
+        state.currentProjectId = targetId;
+        await window.AnimForgeDB.saveProject(targetId, state.currentUser.uid, { title: trimmed });
+        showToast(`Renamed project to "${trimmed}"`);
+        const modal = document.getElementById('projects-modal');
+        if (modal && !modal.classList.contains('hidden')) {
+          refreshProjectsList();
+        }
+      } else {
+        showToast(`Renamed project to "${trimmed}"`);
       }
     }
 
     function buildSerializableProject() {
       return {
-        title: state.currentProjectTitle,
+        title: state.currentProjectTitle || 'Untitled Project',
         fps: state.fps,
-        totalFrames: TOTAL_FRAMES,
+        totalFrames: getTotalFrames(),
         stageBg: state.stageBg,
         layers: state.layers.map(l => {
           if (l.type === 'motion') return l;
           const celData = {};
-          Object.entries(l.cels).forEach(([f, obj]) => { if (obj.hasInk) celData[f] = obj.canvas.toDataURL('image/png'); });
+          Object.entries(l.cels).forEach(([f, obj]) => {
+            if (obj.hasInk) celData[f] = obj.canvas.toDataURL('image/png');
+          });
           return { id: l.id, name: l.name, type: 'cel', visible: l.visible, cels: celData };
-        })
+        }),
       };
     }
 
     async function applyLoadedProject(proj) {
+      if (!proj) return;
       state.currentProjectId = proj.id;
       state.currentProjectTitle = proj.title || 'Untitled Project';
       state.fps = proj.fps || 24;
+      setTotalFrames(proj.totalFrames || 48);
+      const fpsSel = document.getElementById('fps-select');
+      if (fpsSel) fpsSel.value = String(state.fps);
       updateStageBg(proj.stageBg || '#161922');
-      const loaded = [];
+      const bgInput = document.getElementById('stage-bg-color');
+      if (bgInput) bgInput.value = state.stageBg;
+
+      const loadedLayers = [];
       for (const l of (proj.layers || [])) {
         if (l.type === 'cel') {
           const cels = {};
-          for (const [f, url] of Object.entries(l.cels || {})) {
-            const c = createBlankCelCanvas(), img = new Image();
-            await new Promise(res => { img.onload = () => { c.getContext('2d').drawImage(img, 0, 0); res(); }; img.onerror = res; img.src = url; });
+          for (const [f, dataUrl] of Object.entries(l.cels || {})) {
+            const c = createBlankCelCanvas();
+            const img = new Image();
+            await new Promise((res) => {
+              img.onload = () => {
+                c.getContext('2d').drawImage(img, 0, 0);
+                res();
+              };
+              img.onerror = res;
+              img.src = dataUrl;
+            });
             cels[Number(f)] = { canvas: c, hasInk: true };
           }
-          loaded.push({ id: l.id || uid('cel'), name: l.name || 'Cel Layer', type: 'cel', visible: l.visible !== false, cels });
-        } else loaded.push(l);
+          loadedLayers.push({ id: l.id || uid('cel'), name: l.name || 'Cel Layer', type: 'cel', visible: l.visible !== false, cels });
+        } else {
+          loadedLayers.push(l);
+        }
       }
-      state.layers = loaded.length ? loaded : (initDemoProject(true), state.layers);
+
+      state.layers = loadedLayers.length ? loadedLayers : [];
+      if (state.layers.length === 0) initDemoProject(true);
       state.selectedLayerId = state.layers[0]?.id || null;
       state.currentFrame = 1;
-      updateActiveProjectLabel(); renderLayers(); renderInspector(); renderTimeline(); renderStage();
+      state.celHistory = [];
+      state.celRedoStack = [];
+
+      updateActiveProjectLabel();
+      renderLayers();
+      renderInspector();
+      renderTimeline();
+      renderStage();
     }
 
     async function ensureActiveProjectForUser() {
       if (!state.currentUser || !window.AnimForgeDB) return;
-      const list = await window.AnimForgeDB.listUserProjects(state.currentUser.uid);
-      if (list.length) { list.sort((a, b) => (b.updatedAt?.seconds || 0) - (a.updatedAt?.seconds || 0)); await applyLoadedProject(list[0]); }
-      else { const id = 'proj_' + uid('doc'); state.currentProjectId = id; state.currentProjectTitle = 'My First Animation'; updateActiveProjectLabel(); await window.AnimForgeDB.saveProject(id, state.currentUser.uid, buildSerializableProject()); }
+      try {
+        const list = await window.AnimForgeDB.listUserProjects(state.currentUser.uid);
+        if (list.length > 0) {
+          list.sort((a, b) => (b.updatedAt?.seconds || 0) - (a.updatedAt?.seconds || 0));
+          await applyLoadedProject(list[0]);
+        } else {
+          const newId = 'proj_' + uid('doc');
+          state.currentProjectId = newId;
+          state.currentProjectTitle = 'My First Animation';
+          updateActiveProjectLabel();
+          await window.AnimForgeDB.saveProject(newId, state.currentUser.uid, buildSerializableProject());
+        }
+      } catch (err) {
+        console.warn('Could not load user projects:', err);
+      }
     }
 
     async function saveProjectToCloud(projectId = null) {
-      if (!state.currentUser || !window.AnimForgeDB) return showToast('Sign in first');
-      const id = projectId || state.currentProjectId || ('proj_' + uid('doc'));
-      state.currentProjectId = id;
-      await window.AnimForgeDB.saveProject(id, state.currentUser.uid, buildSerializableProject());
+      if (!state.currentUser) return showToast('Sign in first');
+      if (!window.AnimForgeDB) return showToast('Firestore is still loading');
+      const targetId = projectId || state.currentProjectId || ('proj_' + uid('doc'));
+      state.currentProjectId = targetId;
+      const payload = buildSerializableProject();
+      const approxBytes = new Blob([JSON.stringify(payload)]).size;
+      if (approxBytes > 900_000) {
+        return showToast('Project is near Firestore 1 MiB limit — export JSON instead');
+      }
+      await window.AnimForgeDB.saveProject(targetId, state.currentUser.uid, payload);
       updateActiveProjectLabel();
       showToast(`Saved "${state.currentProjectTitle}" to Firestore!`);
     }
 
-    function openProjectsModal() { document.getElementById('projects-modal')?.classList.remove('hidden'); document.getElementById('projects-modal')?.classList.add('flex'); refreshProjectsList(); }
-    function closeProjectsModal() { document.getElementById('projects-modal')?.classList.add('hidden'); }
-    async function refreshProjectsList() {
-      const el = document.getElementById('projects-list');
-      if (!el || !window.AnimForgeDB) return;
-      const projects = await window.AnimForgeDB.listUserProjects(state.currentUser.uid);
-      el.innerHTML = projects.map(p => `<div class="flex items-center justify-between p-3 rounded-xl bg-[#171b24] border border-[#252c3b]"><span class="text-xs font-semibold text-white">${p.title || 'Untitled'}</span><button onclick="switchToProject('${p.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px]">Open</button></div>`).join('') || '<div class="text-xs text-slate-400">No saved projects yet.</div>';
+    function openProjectsModal() {
+      if (!state.currentUser) return showToast('Sign in first');
+      const modal = document.getElementById('projects-modal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      refreshProjectsList();
     }
+
+    function closeProjectsModal() {
+      const modal = document.getElementById('projects-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function refreshProjectsList() {
+      const listEl = document.getElementById('projects-list');
+      if (!listEl) return;
+      if (!window.AnimForgeDB) {
+        listEl.innerHTML = '<div class="text-xs text-rose-300 text-center py-4">Firestore is still loading...</div>';
+        return;
+      }
+      listEl.innerHTML = '<div class="text-xs text-slate-400 text-center py-4">Loading projects...</div>';
+      try {
+        const projects = await window.AnimForgeDB.listUserProjects(state.currentUser.uid);
+        projects.sort((a, b) => (b.updatedAt?.seconds || 0) - (a.updatedAt?.seconds || 0));
+        if (projects.length === 0) {
+          listEl.innerHTML = '<div class="text-xs text-slate-400 text-center py-6">No saved projects yet. Create one above!</div>';
+          return;
+        }
+        listEl.innerHTML = projects.map(p => {
+          const isCurrent = p.id === state.currentProjectId;
+          const title = (p.title || 'Untitled Project').replace(/"/g, '&quot;');
+          const layerCount = Array.isArray(p.layers) ? p.layers.length : 0;
+          return `
+            <div class="flex items-center justify-between gap-3 p-3 rounded-xl border ${
+              isCurrent ? 'bg-indigo-600/15 border-indigo-500/50' : 'bg-[#171b24] border-[#252c3b]'
+            }">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-semibold text-white truncate">${title}</span>
+                  ${isCurrent ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-indigo-500/25 text-indigo-300 font-semibold">ACTIVE</span>' : ''}
+                </div>
+                <div class="text-[10px] text-slate-400 mt-0.5">${layerCount} layers · ${p.fps || 24} FPS</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="switchToProject('${p.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-semibold">Open</button>
+                <button onclick="renameProjectInCloud('${p.id}', '${title}')" class="px-2 py-1 rounded-lg bg-[#232938] hover:bg-[#2d3548] text-slate-200 text-[11px]">Rename</button>
+                <button onclick="deleteProjectFromCloud('${p.id}')" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-[11px]">Delete</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        listEl.innerHTML = `<div class="text-xs text-rose-300 text-center py-4">Failed to load projects: ${err.message}</div>`;
+      }
+    }
+
     async function createNewProject() {
+      if (!state.currentUser || !window.AnimForgeDB) return showToast('Sign in & wait for Firestore');
       const input = document.getElementById('new-project-title-input');
-      const title = (input?.value || '').trim() || 'Untitled Project';
-      const id = 'proj_' + uid('doc');
-      state.currentProjectId = id; state.currentProjectTitle = title; initDemoProject(true);
-      updateActiveProjectLabel(); renderLayers(); renderInspector(); renderTimeline(); renderStage();
-      await window.AnimForgeDB?.saveProject(id, state.currentUser.uid, buildSerializableProject());
+      const title = (input?.value || '').trim() || `Untitled Project ${Date.now().toString().slice(-4)}`;
+      const newId = 'proj_' + uid('doc');
+      state.currentProjectId = newId;
+      state.currentProjectTitle = title;
+      initDemoProject(true);
+      state.currentFrame = 1;
+      state.celHistory = [];
+      state.celRedoStack = [];
+      updateActiveProjectLabel();
+      renderLayers();
+      renderInspector();
+      renderTimeline();
+      renderStage();
+      await window.AnimForgeDB.saveProject(newId, state.currentUser.uid, buildSerializableProject());
       if (input) input.value = '';
+      showToast(`Created "${title}"`);
       closeProjectsModal();
     }
-    async function switchToProject(id) {
-      const proj = await window.AnimForgeDB?.loadProject(id);
-      if (proj) { await applyLoadedProject(proj); closeProjectsModal(); }
+
+    async function switchToProject(projectId) {
+      if (!window.AnimForgeDB) return;
+      const proj = await window.AnimForgeDB.loadProject(projectId);
+      if (!proj) return showToast('Project not found');
+      await applyLoadedProject(proj);
+      showToast(`Opened "${state.currentProjectTitle}"`);
+      closeProjectsModal();
+    }
+
+    async function renameProjectInCloud(projectId, currentTitle) {
+      if (!window.AnimForgeDB) return;
+      const nextTitle = prompt('New project name:', currentTitle);
+      if (!nextTitle || !nextTitle.trim()) return;
+      const trimmed = nextTitle.trim();
+      await window.AnimForgeDB.saveProject(projectId, state.currentUser.uid, { title: trimmed });
+      if (projectId === state.currentProjectId) {
+        state.currentProjectTitle = trimmed;
+        updateActiveProjectLabel();
+      }
+      showToast('Project renamed');
+      refreshProjectsList();
+    }
+
+    async function deleteProjectFromCloud(projectId) {
+      if (!window.AnimForgeDB) return;
+      if (!confirm('Delete this project from Firestore?')) return;
+      await window.AnimForgeDB.deleteProject(projectId);
+      if (projectId === state.currentProjectId) {
+        state.currentProjectId = null;
+        state.currentProjectTitle = 'Untitled Project';
+        initDemoProject(true);
+        updateActiveProjectLabel();
+        renderLayers();
+        renderInspector();
+        renderTimeline();
+        renderStage();
+      }
+      showToast('Project deleted');
+      refreshProjectsList();
     }
 
     function fitStageCanvas() {
       const container = document.getElementById('stage-container');
       const wrapper = document.getElementById('canvas-wrapper');
       if (!container || !wrapper) return;
-      let w = container.clientWidth - 44, h = w * 9 / 16;
-      if (h > container.clientHeight - 44) { h = container.clientHeight - 44; w = h * 16 / 9; }
+      const pad = 44;
+      const availW = container.clientWidth - pad;
+      const availH = container.clientHeight - pad;
+      const ratio = 16 / 9;
+
+      let w = availW;
+      let h = w / ratio;
+      if (h > availH) {
+        h = availH;
+        w = h * ratio;
+      }
       wrapper.style.width = Math.max(280, Math.floor(w)) + 'px';
       wrapper.style.height = Math.max(158, Math.floor(h)) + 'px';
     }
+
     window.addEventListener('resize', fitStageCanvas);
 
-    // Color Wheel
-    const colorWheelState = { hue: 199, sat: 0.78, val: 1, dragging: false, history: ['#38bdf8', '#f472b6', '#34d399', '#fbbf24', '#a78bfa', '#f87171', '#ffffff', '#0f172a'] };
+    // ==================== PROCREATE-STYLE COLOR WHEEL ====================
+    const colorWheelState = {
+      hue: 199,
+      sat: 0.78,
+      val: 1.0,
+      dragging: false,
+      history: ['#38bdf8', '#f472b6', '#34d399', '#fbbf24', '#a78bfa', '#f87171', '#ffffff', '#0f172a']
+    };
+
     function hsvToRgb(h, s, v) {
-      h = ((h % 360) + 360) % 360; const c = v * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = v - c;
-      let [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
-      return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)];
+      h = ((h % 360) + 360) % 360;
+      const c = v * s;
+      const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+      const m = v - c;
+      let r = 0, g = 0, b = 0;
+      if (h < 60) { r = c; g = x; }
+      else if (h < 120) { r = x; g = c; }
+      else if (h < 180) { g = c; b = x; }
+      else if (h < 240) { g = x; b = c; }
+      else if (h < 300) { r = x; b = c; }
+      else { r = c; b = x; }
+      return [
+        Math.round((r + m) * 255),
+        Math.round((g + m) * 255),
+        Math.round((b + m) * 255)
+      ];
     }
-    function renderColorWheel() {
-      const wc = document.getElementById('procreate-wheel-canvas'); if (!wc) return;
-      const wctx = wc.getContext('2d'), cx = wc.width / 2, cy = wc.height / 2, outerR = cx - 4, innerR = outerR - 24, discR = innerR - 6;
-      wctx.clearRect(0, 0, wc.width, wc.height);
-      for (let deg = 0; deg < 360; deg++) {
-        const [r, g, b] = hsvToRgb(deg, 1, 1);
-        wctx.beginPath(); wctx.arc(cx, cy, outerR, (deg - 0.8) * Math.PI / 180, (deg + 0.8) * Math.PI / 180);
-        wctx.arc(cx, cy, innerR, (deg + 0.8) * Math.PI / 180, (deg - 0.8) * Math.PI / 180, true);
-        wctx.closePath(); wctx.fillStyle = `rgb(${r},${g},${b})`; wctx.fill();
+
+    function rgbToHex(r, g, b) {
+      return '#' + [r, g, b].map(n => n.toString(16).padStart(2, '0')).join('');
+    }
+
+    function hexToHsv(hex) {
+      const clean = (hex || '#38bdf8').replace('#', '');
+      if (clean.length !== 6) return { h: 199, s: 0.78, v: 1 };
+      const r = parseInt(clean.slice(0, 2), 16) / 255;
+      const g = parseInt(clean.slice(2, 4), 16) / 255;
+      const b = parseInt(clean.slice(4, 6), 16) / 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      const d = max - min;
+      let h = 0;
+      if (d !== 0) {
+        if (max === r) h = 60 * (((g - b) / d) % 6);
+        else if (max === g) h = 60 * ((b - r) / d + 2);
+        else h = 60 * ((r - g) / d + 4);
       }
+      if (h < 0) h += 360;
+      const s = max === 0 ? 0 : d / max;
+      return { h, s, v: max };
+    }
+
+    function renderColorWheel() {
+      const wc = document.getElementById('procreate-wheel-canvas');
+      if (!wc) return;
+      const wctx = wc.getContext('2d');
+      const size = wc.width;
+      const cx = size / 2;
+      const cy = size / 2;
+      const outerR = size / 2 - 4;
+      const innerR = outerR - 24;
+
+      wctx.clearRect(0, 0, size, size);
+
+      // Outer Hue Ring
+      for (let deg = 0; deg < 360; deg += 1) {
+        const a0 = ((deg - 0.8) * Math.PI) / 180;
+        const a1 = ((deg + 0.8) * Math.PI) / 180;
+        const [r, g, b] = hsvToRgb(deg, 1, 1);
+        wctx.beginPath();
+        wctx.arc(cx, cy, outerR, a0, a1);
+        wctx.arc(cx, cy, innerR, a1, a0, true);
+        wctx.closePath();
+        wctx.fillStyle = `rgb(${r},${g},${b})`;
+        wctx.fill();
+      }
+
+      // Inner SV Disc (approximated with radial hue tint + white-to-transparent & black overlay)
+      const discR = innerR - 6;
+      wctx.save();
+      wctx.beginPath();
+      wctx.arc(cx, cy, discR, 0, Math.PI * 2);
+      wctx.clip();
+
       const [hr, hg, hb] = hsvToRgb(colorWheelState.hue, 1, 1);
-      const grad = wctx.createRadialGradient(cx, cy, 0, cx, cy, discR);
-      grad.addColorStop(0, '#fff'); grad.addColorStop(1, `rgb(${hr},${hg},${hb})`);
-      wctx.save(); wctx.beginPath(); wctx.arc(cx, cy, discR, 0, Math.PI * 2); wctx.clip();
-      wctx.fillStyle = grad; wctx.fillRect(0, 0, wc.width, wc.height);
-      if (colorWheelState.val < 1) { wctx.fillStyle = `rgba(0,0,0,${1 - colorWheelState.val})`; wctx.fillRect(0, 0, wc.width, wc.height); }
+      const radGrad = wctx.createRadialGradient(cx, cy, 0, cx, cy, discR);
+      radGrad.addColorStop(0, '#ffffff');
+      radGrad.addColorStop(1, `rgb(${hr},${hg},${hb})`);
+      wctx.fillStyle = radGrad;
+      wctx.fillRect(cx - discR, cy - discR, discR * 2, discR * 2);
+
+      // Value (brightness) shading
+      if (colorWheelState.val < 1) {
+        wctx.fillStyle = `rgba(0,0,0,${1 - colorWheelState.val})`;
+        wctx.fillRect(cx - discR, cy - discR, discR * 2, discR * 2);
+      }
       wctx.restore();
+
+      // Hue ring cursor
+      const hueRad = (colorWheelState.hue * Math.PI) / 180;
+      const ringMidR = (outerR + innerR) / 2;
+      const hx = cx + Math.cos(hueRad) * ringMidR;
+      const hy = cy + Math.sin(hueRad) * ringMidR;
+      wctx.beginPath();
+      wctx.arc(hx, hy, 7, 0, Math.PI * 2);
+      wctx.lineWidth = 2.5;
+      wctx.strokeStyle = '#ffffff';
+      wctx.stroke();
+
+      // SV disc cursor
+      const sx = cx + Math.cos(hueRad) * (colorWheelState.sat * discR);
+      const sy = cy + Math.sin(hueRad) * (colorWheelState.sat * discR);
+      wctx.beginPath();
+      wctx.arc(sx, sy, 6.5, 0, Math.PI * 2);
+      wctx.lineWidth = 2.5;
+      wctx.strokeStyle = colorWheelState.val > 0.55 ? '#0f172a' : '#ffffff';
+      wctx.stroke();
+
+      // Sync UI readouts
       const [r, g, b] = hsvToRgb(colorWheelState.hue, colorWheelState.sat, colorWheelState.val);
-      const hex = '#' + [r, g, b].map(n => n.toString(16).padStart(2, '0')).join('');
+      const hex = rgbToHex(r, g, b);
       state.brushColor = hex;
-      document.getElementById('brush-color').value = hex;
-      document.getElementById('color-wheel-chip').style.background = hex;
-      document.getElementById('wheel-preview-swatch').style.background = hex;
-      document.getElementById('wheel-hex-readout').textContent = hex.toUpperCase();
-      document.getElementById('wheel-history-swatches').innerHTML = colorWheelState.history.map(h => `<button onclick="state.brushColor='${h}';document.getElementById('brush-color').value='${h}';renderColorWheel()" class="w-6 h-6 rounded-full border border-white/25" style="background:${h}"></button>`).join('');
+      const picker = document.getElementById('brush-color');
+      if (picker) picker.value = hex;
+      const chip = document.getElementById('color-wheel-chip');
+      if (chip) chip.style.background = hex;
+      const preview = document.getElementById('wheel-preview-swatch');
+      if (preview) preview.style.background = hex;
+      const readout = document.getElementById('wheel-hex-readout');
+      if (readout) readout.textContent = hex.toUpperCase();
+      const valLabel = document.getElementById('wheel-val-label');
+      if (valLabel) valLabel.textContent = Math.round(colorWheelState.val * 100) + '%';
+      const valSlider = document.getElementById('wheel-value-slider');
+      if (valSlider) valSlider.value = String(Math.round(colorWheelState.val * 100));
+
+      renderWheelHistory();
     }
-    function setWheelValue(pct) { colorWheelState.val = Number(pct) / 100; renderColorWheel(); }
-    function toggleColorWheelPopover(force) {
-      const pop = document.getElementById('color-wheel-popover'); if (!pop) return;
-      const open = typeof force === 'boolean' ? force : pop.classList.contains('hidden');
-      pop.classList.toggle('hidden', !open);
-      if (open) renderColorWheel();
+
+    function renderWheelHistory() {
+      const box = document.getElementById('wheel-history-swatches');
+      if (!box) return;
+      box.innerHTML = colorWheelState.history.slice(0, 8).map(hex => `
+        <button onclick="applyHexFromWheel('${hex}')" title="${hex}"
+          class="w-6 h-6 rounded-full border border-white/25 hover:scale-110 transition" style="background:${hex};"></button>
+      `).join('');
     }
+
+    function pushWheelHistory(hex) {
+      const norm = hex.toLowerCase();
+      colorWheelState.history = [norm, ...colorWheelState.history.filter(c => c.toLowerCase() !== norm)].slice(0, 8);
+      renderWheelHistory();
+    }
+
+    function applyHexFromWheel(hex) {
+      const hsv = hexToHsv(hex);
+      colorWheelState.hue = hsv.h;
+      colorWheelState.sat = hsv.s;
+      colorWheelState.val = hsv.v;
+      if (state.activeTool === 'eraser') setTool('brush');
+      renderColorWheel();
+    }
+
+    function setWheelValue(pct) {
+      colorWheelState.val = Math.max(0, Math.min(1, Number(pct) / 100));
+      renderColorWheel();
+    }
+
+    function toggleColorWheelPopover(forceState) {
+      const pop = document.getElementById('color-wheel-popover');
+      if (!pop) return;
+      const shouldOpen = typeof forceState === 'boolean' ? forceState : pop.classList.contains('hidden');
+      if (shouldOpen) {
+        const hsv = hexToHsv(state.brushColor);
+        colorWheelState.hue = hsv.h;
+        colorWheelState.sat = hsv.s;
+        colorWheelState.val = hsv.v;
+        pop.classList.remove('hidden');
+        renderColorWheel();
+      } else {
+        pushWheelHistory(state.brushColor);
+        pop.classList.add('hidden');
+      }
+    }
+
+    function handleWheelPointer(e, isStart = false) {
+      const wc = document.getElementById('procreate-wheel-canvas');
+      if (!wc) return;
+      const rect = wc.getBoundingClientRect();
+      const x = e.clientX - rect.left - rect.width / 2;
+      const y = e.clientY - rect.top - rect.height / 2;
+      const dist = Math.hypot(x, y);
+      const outerR = rect.width / 2 - 4;
+      const innerR = outerR - 24;
+      const discR = innerR - 6;
+
+      if (isStart) {
+        if (dist >= innerR - 4) colorWheelState.dragging = 'ring';
+        else colorWheelState.dragging = 'disc';
+      }
+      if (!colorWheelState.dragging) return;
+
+      const angleDeg = ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+      if (colorWheelState.dragging === 'ring') {
+        colorWheelState.hue = angleDeg;
+      } else {
+        colorWheelState.hue = angleDeg;
+        colorWheelState.sat = Math.max(0, Math.min(1, dist / discR));
+      }
+      if (state.activeTool === 'eraser') setTool('brush');
+      renderColorWheel();
+    }
+
     document.addEventListener('pointerdown', (e) => {
-      if (e.target?.id === 'procreate-wheel-canvas') { colorWheelState.dragging = true; }
+      if (e.target && e.target.id === 'procreate-wheel-canvas') {
+        handleWheelPointer(e, true);
+      }
     });
     window.addEventListener('pointermove', (e) => {
-      if (!colorWheelState.dragging) return;
-      const wc = document.getElementById('procreate-wheel-canvas'), r = wc.getBoundingClientRect();
-      const x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
-      colorWheelState.hue = ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
-      colorWheelState.sat = Math.min(1, Math.hypot(x, y) / (r.width / 2 - 34));
-      renderColorWheel();
+      if (colorWheelState.dragging) handleWheelPointer(e, false);
     });
-    window.addEventListener('pointerup', () => { colorWheelState.dragging = false; });
+    window.addEventListener('pointerup', () => {
+      if (colorWheelState.dragging) {
+        pushWheelHistory(state.brushColor);
+        colorWheelState.dragging = false;
+      }
+    });
 
     window.onload = () => {
-      initDemoProject(); fitStageCanvas(); renderLayers(); renderInspector(); renderTimeline(); renderStage();
-      if (!restoreUserSession()) document.getElementById('landing-gate')?.classList.remove('hidden');
+      initDemoProject();
+      fitStageCanvas();
+      renderLayers();
+      renderInspector();
+      renderTimeline();
+      renderStage();
+
+      if (!restoreUserSession()) {
+        document.getElementById('landing-gate').classList.remove('hidden');
+      }
     };
   </script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-    import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, signOut, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-analytics.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      updateProfile,
+      signOut,
+      GoogleAuthProvider,
+      signInWithPopup,
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      collection,
+      query,
+      where,
+      getDocs,
+      deleteDoc,
+      serverTimestamp,
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDGVJBR74bTmthnAdTnC1eliD9YJy2jrBw",
@@ -1916,20 +3417,44 @@
     };
 
     const app = initializeApp(firebaseConfig);
+    try { getAnalytics(app); } catch {}
     const auth = getAuth(app);
     const db = getFirestore(app);
 
     window.AnimForgeAuth = {
       async signUp(email, password, displayName) {
         const cred = await createUserWithEmailAndPassword(auth, email, password);
-        if (displayName) await updateProfile(cred.user, { displayName });
-        await setDoc(doc(db, "users", cred.user.uid), { email: cred.user.email, name: displayName || email.split("@")[0], createdAt: serverTimestamp() }, { merge: true });
+        if (displayName) {
+          await updateProfile(cred.user, { displayName });
+        }
+        await setDoc(
+          doc(db, "users", cred.user.uid),
+          {
+            email: cred.user.email,
+            name: displayName || email.split("@")[0],
+            createdAt: serverTimestamp(),
+          },
+          { merge: true }
+        );
         return cred.user;
       },
-      signIn: (email, password) => signInWithEmailAndPassword(auth, email, password).then(c => c.user),
+      async signIn(email, password) {
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        return cred.user;
+      },
       async signInWithGoogle() {
-        const cred = await signInWithPopup(auth, new GoogleAuthProvider());
-        await setDoc(doc(db, "users", cred.user.uid), { email: cred.user.email, name: cred.user.displayName || "Creator", provider: "google", updatedAt: serverTimestamp() }, { merge: true });
+        const provider = new GoogleAuthProvider();
+        const cred = await signInWithPopup(auth, provider);
+        await setDoc(
+          doc(db, "users", cred.user.uid),
+          {
+            email: cred.user.email,
+            name: cred.user.displayName || (cred.user.email ? cred.user.email.split("@")[0] : "Creator"),
+            provider: "google",
+            updatedAt: serverTimestamp(),
+          },
+          { merge: true }
+        );
         return cred.user;
       },
       signOut: () => signOut(auth),
@@ -1938,11 +3463,26 @@
     };
 
     window.AnimForgeDB = {
-      saveProject: (projectId, ownerId, payload) => setDoc(doc(db, "projects", projectId), { ownerId, ...payload, updatedAt: serverTimestamp() }, { merge: true }),
-      loadProject: async (projectId) => (await getDoc(doc(db, "projects", projectId))).exists() ? { id: projectId, ...(await getDoc(doc(db, "projects", projectId))).data() } : null,
-      listUserProjects: async (ownerId) => (await getDocs(query(collection(db, "projects"), where("ownerId", "==", ownerId)))).docs.map(d => ({ id: d.id, ...d.data() })),
+      saveProject: (projectId, ownerId, payload) =>
+        setDoc(
+          doc(db, "projects", projectId),
+          { ownerId, ...payload, updatedAt: serverTimestamp() },
+          { merge: true }
+        ),
+      loadProject: async (projectId) => {
+        const snap = await getDoc(doc(db, "projects", projectId));
+        return snap.exists() ? { id: snap.id, ...snap.data() } : null;
+      },
+      listUserProjects: async (ownerId) => {
+        const snap = await getDocs(
+          query(collection(db, "projects"), where("ownerId", "==", ownerId))
+        );
+        return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      },
       deleteProject: (projectId) => deleteDoc(doc(db, "projects", projectId)),
     };
+
+    window.dispatchEvent(new CustomEvent("animforge:firebase-ready"));
   </script>
 </body>
 </html>
