@@ -104,6 +104,19 @@
       background: #242b3a;
       margin: 4px 6px;
     }
+    .snap-carousel {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      gap: 12px;
+    }
+    .snap-carousel > * {
+      flex: 0 0 82%;
+      scroll-snap-align: center;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
     .ctx-label {
       padding: 4px 10px;
       font-size: 10px;
@@ -265,7 +278,7 @@
       </div>
     </div>
 
-    <div id="toolbar-tools" class="flex items-center gap-1.5 bg-[#0d0f13] p-1 rounded-xl border border-[#232833] overflow-x-auto">
+    <div id="toolbar-tools" class="flex items-center gap-1.5 bg-[#0d0f13] p-1 rounded-xl border border-[#232833] overflow-x-auto shrink-0 max-w-[46vw]">
       <button id="tool-select" onclick="setTool('select')" title="Select & Transform Motion Layer (V)"
         class="tool-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition bg-indigo-600 text-white shadow">
         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -357,7 +370,12 @@
     </div>
 
     <div class="flex items-center gap-2 shrink-0">
-      <div id="brush-controls" class="hidden xl:flex items-center gap-2 bg-[#1b1f27] px-2.5 py-1 rounded-lg border border-[#2a303c]">
+      <div id="brush-controls" class="hidden 2xl:flex items-center gap-2 bg-[#1b1f27] px-2.5 py-1 rounded-lg border border-[#2a303c] shrink-0 relative">
+        <button id="color-wheel-toggle" onclick="toggleColorWheelPopover()" title="Procreate-style Color Wheel"
+          class="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#232936] hover:bg-[#2d3546] border border-[#364054] text-[11px] font-medium text-slate-100 transition">
+          <span id="color-wheel-chip" class="w-3.5 h-3.5 rounded-full border border-white/50 shadow-inner" style="background:#38bdf8;"></span>
+          <span>Wheel</span>
+        </button>
         <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer" title="Brush Color (1-8 for quick swatches)">
           <span>Ink</span>
           <input id="brush-color" type="color" value="#38bdf8" oninput="state.brushColor=this.value" class="w-5 h-5 rounded cursor-pointer bg-transparent border-0 p-0" />
@@ -680,6 +698,37 @@
       <div id="projects-list" class="p-4 overflow-y-auto space-y-2 flex-1">
         <div class="text-xs text-slate-400 text-center py-6">Loading projects...</div>
       </div>
+    </div>
+  </div>
+
+  <!-- Procreate-Style Color Wheel Popover -->
+  <div id="color-wheel-popover" class="hidden fixed top-16 right-4 z-[92] w-64 bg-[#141821]/95 backdrop-blur-md border border-[#2d3648] rounded-2xl p-3.5 shadow-2xl space-y-3">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span id="wheel-preview-swatch" class="w-5 h-5 rounded-full border border-white/40 shadow" style="background:#38bdf8;"></span>
+        <div>
+          <div class="text-xs font-semibold text-white">Color Wheel</div>
+          <div id="wheel-hex-readout" class="font-mono-code text-[10px] text-slate-400">#38BDF8</div>
+        </div>
+      </div>
+      <button onclick="toggleColorWheelPopover(false)" class="text-slate-400 hover:text-white text-xs px-1.5 py-0.5 rounded hover:bg-[#222938]">✕</button>
+    </div>
+
+    <div class="relative flex items-center justify-center">
+      <canvas id="procreate-wheel-canvas" width="212" height="212" class="rounded-full cursor-crosshair shadow-inner"></canvas>
+    </div>
+
+    <div class="space-y-1.5">
+      <div class="flex items-center justify-between text-[10px] text-slate-400">
+        <span>Value / Brightness</span>
+        <span id="wheel-val-label" class="font-mono-code text-slate-300">100%</span>
+      </div>
+      <input id="wheel-value-slider" type="range" min="0" max="100" value="100" oninput="setWheelValue(this.value)" class="w-full" />
+    </div>
+
+    <div class="space-y-1.5">
+      <div class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Recent Swatches</div>
+      <div id="wheel-history-swatches" class="grid grid-cols-8 gap-1.5"></div>
     </div>
   </div>
 
@@ -1241,6 +1290,11 @@
       };
     }
 
+    function syncCelStretchToCurrentFrame() {
+      if (state.activeTool !== 'stretch') return;
+      prepareCelStretchBox();
+    }
+
     function prepareCelStretchBox() {
       let layer = getSelectedLayer();
       if (!layer || layer.type !== 'cel') {
@@ -1409,6 +1463,7 @@
       updatePlayheadUI();
       renderTimeline();
       renderInspector();
+      syncCelStretchToCurrentFrame();
       renderStage();
       showToast('Undo stroke (Ctrl+Z)');
     }
@@ -1439,6 +1494,7 @@
       updatePlayheadUI();
       renderTimeline();
       renderInspector();
+      syncCelStretchToCurrentFrame();
       renderStage();
       showToast('Redo stroke (Ctrl+Y)');
     }
@@ -1732,6 +1788,7 @@
       snapshotCelState(layer, state.currentFrame);
       delete layer.cels[state.currentFrame];
       renderTimeline();
+      syncCelStretchToCurrentFrame();
       renderStage();
       showToast(`Cleared cel at F${state.currentFrame}`);
     }
@@ -1969,6 +2026,7 @@
       updatePlayheadUI();
       renderInspector();
       renderTimeline();
+      syncCelStretchToCurrentFrame();
       renderStage();
     }
 
@@ -2942,6 +3000,232 @@
     }
 
     window.addEventListener('resize', fitStageCanvas);
+
+    // ==================== PROCREATE-STYLE COLOR WHEEL ====================
+    const colorWheelState = {
+      hue: 199,
+      sat: 0.78,
+      val: 1.0,
+      dragging: false,
+      history: ['#38bdf8', '#f472b6', '#34d399', '#fbbf24', '#a78bfa', '#f87171', '#ffffff', '#0f172a']
+    };
+
+    function hsvToRgb(h, s, v) {
+      h = ((h % 360) + 360) % 360;
+      const c = v * s;
+      const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+      const m = v - c;
+      let r = 0, g = 0, b = 0;
+      if (h < 60) { r = c; g = x; }
+      else if (h < 120) { r = x; g = c; }
+      else if (h < 180) { g = c; b = x; }
+      else if (h < 240) { g = x; b = c; }
+      else if (h < 300) { r = x; b = c; }
+      else { r = c; b = x; }
+      return [
+        Math.round((r + m) * 255),
+        Math.round((g + m) * 255),
+        Math.round((b + m) * 255)
+      ];
+    }
+
+    function rgbToHex(r, g, b) {
+      return '#' + [r, g, b].map(n => n.toString(16).padStart(2, '0')).join('');
+    }
+
+    function hexToHsv(hex) {
+      const clean = (hex || '#38bdf8').replace('#', '');
+      if (clean.length !== 6) return { h: 199, s: 0.78, v: 1 };
+      const r = parseInt(clean.slice(0, 2), 16) / 255;
+      const g = parseInt(clean.slice(2, 4), 16) / 255;
+      const b = parseInt(clean.slice(4, 6), 16) / 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      const d = max - min;
+      let h = 0;
+      if (d !== 0) {
+        if (max === r) h = 60 * (((g - b) / d) % 6);
+        else if (max === g) h = 60 * ((b - r) / d + 2);
+        else h = 60 * ((r - g) / d + 4);
+      }
+      if (h < 0) h += 360;
+      const s = max === 0 ? 0 : d / max;
+      return { h, s, v: max };
+    }
+
+    function renderColorWheel() {
+      const wc = document.getElementById('procreate-wheel-canvas');
+      if (!wc) return;
+      const wctx = wc.getContext('2d');
+      const size = wc.width;
+      const cx = size / 2;
+      const cy = size / 2;
+      const outerR = size / 2 - 4;
+      const innerR = outerR - 24;
+
+      wctx.clearRect(0, 0, size, size);
+
+      // Outer Hue Ring
+      for (let deg = 0; deg < 360; deg += 1) {
+        const a0 = ((deg - 0.8) * Math.PI) / 180;
+        const a1 = ((deg + 0.8) * Math.PI) / 180;
+        const [r, g, b] = hsvToRgb(deg, 1, 1);
+        wctx.beginPath();
+        wctx.arc(cx, cy, outerR, a0, a1);
+        wctx.arc(cx, cy, innerR, a1, a0, true);
+        wctx.closePath();
+        wctx.fillStyle = `rgb(${r},${g},${b})`;
+        wctx.fill();
+      }
+
+      // Inner SV Disc (approximated with radial hue tint + white-to-transparent & black overlay)
+      const discR = innerR - 6;
+      wctx.save();
+      wctx.beginPath();
+      wctx.arc(cx, cy, discR, 0, Math.PI * 2);
+      wctx.clip();
+
+      const [hr, hg, hb] = hsvToRgb(colorWheelState.hue, 1, 1);
+      const radGrad = wctx.createRadialGradient(cx, cy, 0, cx, cy, discR);
+      radGrad.addColorStop(0, '#ffffff');
+      radGrad.addColorStop(1, `rgb(${hr},${hg},${hb})`);
+      wctx.fillStyle = radGrad;
+      wctx.fillRect(cx - discR, cy - discR, discR * 2, discR * 2);
+
+      // Value (brightness) shading
+      if (colorWheelState.val < 1) {
+        wctx.fillStyle = `rgba(0,0,0,${1 - colorWheelState.val})`;
+        wctx.fillRect(cx - discR, cy - discR, discR * 2, discR * 2);
+      }
+      wctx.restore();
+
+      // Hue ring cursor
+      const hueRad = (colorWheelState.hue * Math.PI) / 180;
+      const ringMidR = (outerR + innerR) / 2;
+      const hx = cx + Math.cos(hueRad) * ringMidR;
+      const hy = cy + Math.sin(hueRad) * ringMidR;
+      wctx.beginPath();
+      wctx.arc(hx, hy, 7, 0, Math.PI * 2);
+      wctx.lineWidth = 2.5;
+      wctx.strokeStyle = '#ffffff';
+      wctx.stroke();
+
+      // SV disc cursor
+      const sx = cx + Math.cos(hueRad) * (colorWheelState.sat * discR);
+      const sy = cy + Math.sin(hueRad) * (colorWheelState.sat * discR);
+      wctx.beginPath();
+      wctx.arc(sx, sy, 6.5, 0, Math.PI * 2);
+      wctx.lineWidth = 2.5;
+      wctx.strokeStyle = colorWheelState.val > 0.55 ? '#0f172a' : '#ffffff';
+      wctx.stroke();
+
+      // Sync UI readouts
+      const [r, g, b] = hsvToRgb(colorWheelState.hue, colorWheelState.sat, colorWheelState.val);
+      const hex = rgbToHex(r, g, b);
+      state.brushColor = hex;
+      const picker = document.getElementById('brush-color');
+      if (picker) picker.value = hex;
+      const chip = document.getElementById('color-wheel-chip');
+      if (chip) chip.style.background = hex;
+      const preview = document.getElementById('wheel-preview-swatch');
+      if (preview) preview.style.background = hex;
+      const readout = document.getElementById('wheel-hex-readout');
+      if (readout) readout.textContent = hex.toUpperCase();
+      const valLabel = document.getElementById('wheel-val-label');
+      if (valLabel) valLabel.textContent = Math.round(colorWheelState.val * 100) + '%';
+      const valSlider = document.getElementById('wheel-value-slider');
+      if (valSlider) valSlider.value = String(Math.round(colorWheelState.val * 100));
+
+      renderWheelHistory();
+    }
+
+    function renderWheelHistory() {
+      const box = document.getElementById('wheel-history-swatches');
+      if (!box) return;
+      box.innerHTML = colorWheelState.history.slice(0, 8).map(hex => `
+        <button onclick="applyHexFromWheel('${hex}')" title="${hex}"
+          class="w-6 h-6 rounded-full border border-white/25 hover:scale-110 transition" style="background:${hex};"></button>
+      `).join('');
+    }
+
+    function pushWheelHistory(hex) {
+      const norm = hex.toLowerCase();
+      colorWheelState.history = [norm, ...colorWheelState.history.filter(c => c.toLowerCase() !== norm)].slice(0, 8);
+      renderWheelHistory();
+    }
+
+    function applyHexFromWheel(hex) {
+      const hsv = hexToHsv(hex);
+      colorWheelState.hue = hsv.h;
+      colorWheelState.sat = hsv.s;
+      colorWheelState.val = hsv.v;
+      if (state.activeTool === 'eraser') setTool('brush');
+      renderColorWheel();
+    }
+
+    function setWheelValue(pct) {
+      colorWheelState.val = Math.max(0, Math.min(1, Number(pct) / 100));
+      renderColorWheel();
+    }
+
+    function toggleColorWheelPopover(forceState) {
+      const pop = document.getElementById('color-wheel-popover');
+      if (!pop) return;
+      const shouldOpen = typeof forceState === 'boolean' ? forceState : pop.classList.contains('hidden');
+      if (shouldOpen) {
+        const hsv = hexToHsv(state.brushColor);
+        colorWheelState.hue = hsv.h;
+        colorWheelState.sat = hsv.s;
+        colorWheelState.val = hsv.v;
+        pop.classList.remove('hidden');
+        renderColorWheel();
+      } else {
+        pushWheelHistory(state.brushColor);
+        pop.classList.add('hidden');
+      }
+    }
+
+    function handleWheelPointer(e, isStart = false) {
+      const wc = document.getElementById('procreate-wheel-canvas');
+      if (!wc) return;
+      const rect = wc.getBoundingClientRect();
+      const x = e.clientX - rect.left - rect.width / 2;
+      const y = e.clientY - rect.top - rect.height / 2;
+      const dist = Math.hypot(x, y);
+      const outerR = rect.width / 2 - 4;
+      const innerR = outerR - 24;
+      const discR = innerR - 6;
+
+      if (isStart) {
+        if (dist >= innerR - 4) colorWheelState.dragging = 'ring';
+        else colorWheelState.dragging = 'disc';
+      }
+      if (!colorWheelState.dragging) return;
+
+      const angleDeg = ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+      if (colorWheelState.dragging === 'ring') {
+        colorWheelState.hue = angleDeg;
+      } else {
+        colorWheelState.hue = angleDeg;
+        colorWheelState.sat = Math.max(0, Math.min(1, dist / discR));
+      }
+      if (state.activeTool === 'eraser') setTool('brush');
+      renderColorWheel();
+    }
+
+    document.addEventListener('pointerdown', (e) => {
+      if (e.target && e.target.id === 'procreate-wheel-canvas') {
+        handleWheelPointer(e, true);
+      }
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (colorWheelState.dragging) handleWheelPointer(e, false);
+    });
+    window.addEventListener('pointerup', () => {
+      if (colorWheelState.dragging) {
+        pushWheelHistory(state.brushColor);
+        colorWheelState.dragging = false;
+      }
+    });
 
     window.onload = () => {
       initDemoProject();
