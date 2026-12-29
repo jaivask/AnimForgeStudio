@@ -66,6 +66,52 @@
       border-radius: 10px;
       transition: box-shadow 0.25s ease;
     }
+
+    #ctx-menu {
+      position: fixed;
+      z-index: 95;
+      min-width: 215px;
+      background: #141821;
+      border: 1px solid #2d3546;
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(10px);
+    }
+    .ctx-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      color: #e2e8f0;
+      text-align: left;
+      transition: background 0.12s;
+    }
+    .ctx-item:hover:not(:disabled) {
+      background: rgba(99, 102, 241, 0.2);
+      color: #ffffff;
+    }
+    .ctx-item:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .ctx-sep {
+      height: 1px;
+      background: #242b3a;
+      margin: 4px 6px;
+    }
+    .ctx-label {
+      padding: 4px 10px;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #64748b;
+    }
   </style>
 </head>
 <body class="h-screen w-screen flex flex-col">
@@ -282,10 +328,20 @@
 
     <div class="flex items-center gap-2 shrink-0">
       <div id="brush-controls" class="hidden xl:flex items-center gap-2 bg-[#1b1f27] px-2.5 py-1 rounded-lg border border-[#2a303c]">
-        <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer" title="Brush Color">
+        <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer" title="Brush Color (1-8 for quick swatches)">
           <span>Ink</span>
           <input id="brush-color" type="color" value="#38bdf8" oninput="state.brushColor=this.value" class="w-5 h-5 rounded cursor-pointer bg-transparent border-0 p-0" />
         </label>
+        <div class="flex items-center gap-1" title="Quick Ink Swatches (Keys 1–8)">
+          <button onclick="selectBrushSwatch(0)" class="w-3.5 h-3.5 rounded-full bg-[#38bdf8] border border-white/30" title="1: Sky"></button>
+          <button onclick="selectBrushSwatch(1)" class="w-3.5 h-3.5 rounded-full bg-[#f472b6] border border-white/30" title="2: Pink"></button>
+          <button onclick="selectBrushSwatch(2)" class="w-3.5 h-3.5 rounded-full bg-[#34d399] border border-white/30" title="3: Mint"></button>
+          <button onclick="selectBrushSwatch(3)" class="w-3.5 h-3.5 rounded-full bg-[#fbbf24] border border-white/30" title="4: Gold"></button>
+          <button onclick="selectBrushSwatch(4)" class="w-3.5 h-3.5 rounded-full bg-[#a78bfa] border border-white/30" title="5: Violet"></button>
+          <button onclick="selectBrushSwatch(5)" class="w-3.5 h-3.5 rounded-full bg-[#f87171] border border-white/30" title="6: Coral"></button>
+          <button onclick="selectBrushSwatch(6)" class="w-3.5 h-3.5 rounded-full bg-[#ffffff] border border-white/30" title="7: White"></button>
+          <button onclick="selectBrushSwatch(7)" class="w-3.5 h-3.5 rounded-full bg-[#0f172a] border border-white/30" title="8: Ink Black"></button>
+        </div>
         <div class="h-4 w-[1px] bg-[#2e3543]"></div>
         <label class="flex items-center gap-1.5 text-[11px] text-slate-300" title="Brush Size">
           <span>Size</span>
@@ -293,10 +349,13 @@
           <span id="brush-size-label" class="font-mono-code text-[10px] w-4 text-slate-400">7</span>
         </label>
         <div class="h-4 w-[1px] bg-[#2e3543]"></div>
-        <button id="onion-skin-btn" onclick="toggleOnionSkin()" title="Toggle Onion Skinning (Previous = Red, Next = Blue)"
+        <button id="onion-skin-btn" onclick="toggleOnionSkin()" title="Toggle Onion Skinning (O)"
           class="flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 transition">
-          <span>Onion</span>
+          <span>Onion (O)</span>
         </button>
+        <div class="h-4 w-[1px] bg-[#2e3543]"></div>
+        <button onclick="undoCelStroke()" title="Undo Stroke (Ctrl+Z)" class="px-1.5 py-0.5 rounded text-[11px] text-slate-300 hover:bg-[#272e3d]">↶</button>
+        <button onclick="redoCelStroke()" title="Redo Stroke (Ctrl+Y)" class="px-1.5 py-0.5 rounded text-[11px] text-slate-300 hover:bg-[#272e3d]">↷</button>
       </div>
 
       <button id="auto-key-btn" onclick="toggleAutoKey()" title="Auto-Keyframe: Automatically inserts a keyframe when moving/scaling a Motion Layer"
@@ -490,11 +549,15 @@
       <div id="tutorial-body" class="p-5 overflow-y-auto space-y-4 text-xs text-slate-300 flex-1"></div>
       <div class="px-5 py-2.5 bg-[#10131a] border-t border-[#232936] flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400">
         <div class="flex flex-wrap items-center gap-2">
-          <span><kbd class="px-1.5 py-0.5 rounded bg-[#1e2430] text-slate-200 font-mono-code">Space</kbd> Play/Pause</span>
-          <span><kbd class="px-1.5 py-0.5 rounded bg-[#1e2430] text-slate-200 font-mono-code">V</kbd> Select</span>
           <span><kbd class="px-1.5 py-0.5 rounded bg-[#1e2430] text-slate-200 font-mono-code">B</kbd> Brush</span>
           <span><kbd class="px-1.5 py-0.5 rounded bg-[#1e2430] text-slate-200 font-mono-code">E</kbd> Eraser</span>
-          <span><kbd class="px-1.5 py-0.5 rounded bg-[#1e2430] text-slate-200 font-mono-code">, / .</kbd> Step Frame</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-[#1e2430] text-slate-200 font-mono-code">[ / ]</kbd> Size</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-[#1e2430] text-slate-200 font-mono-code">1–8</kbd> Colors</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-[#1e2430] text-slate-200 font-mono-code">O</kbd> Onion</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-[#1e2430] text-slate-200 font-mono-code">D</kbd> Dup Cel</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-[#1e2430] text-slate-200 font-mono-code">Del</kbd> Clear Cel</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-[#1e2430] text-slate-200 font-mono-code">Ctrl+Z/Y</kbd> Undo/Redo</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-[#1e2430] text-slate-200 font-mono-code">← / →</kbd> Frame</span>
         </div>
       </div>
       <div class="px-5 py-3 bg-[#181d27] border-t border-[#293040] flex items-center justify-between">
@@ -546,6 +609,9 @@
     </div>
   </div>
 
+  <!-- Context Menu -->
+  <div id="ctx-menu" class="hidden" role="menu"></div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-64 right-5 bg-[#1e232e] border border-indigo-500/40 text-white text-xs px-3.5 py-2 rounded-xl shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
 
@@ -578,6 +644,9 @@
       isDrawing: false,
       lastDrawPoint: null,
       scrubbing: false,
+      celHistory: [],
+      celRedoStack: [],
+      brushPalette: ['#38bdf8', '#f472b6', '#34d399', '#fbbf24', '#a78bfa', '#f87171', '#ffffff', '#0f172a'],
       audio: {
         buffer: null,
         name: '',
@@ -1032,6 +1101,100 @@
       return layer.cels[frame];
     }
 
+    function snapshotCelState(layer, frame) {
+      if (!layer || layer.type !== 'cel') return;
+      const existing = layer.cels[frame];
+      const snap = createBlankCelCanvas();
+      let hasInk = false;
+      if (existing && existing.hasInk) {
+        snap.getContext('2d').drawImage(existing.canvas, 0, 0);
+        hasInk = true;
+      }
+      state.celHistory.push({ layerId: layer.id, frame, canvas: snap, hasInk });
+      if (state.celHistory.length > 30) state.celHistory.shift();
+      state.celRedoStack = [];
+    }
+
+    function undoCelStroke() {
+      const entry = state.celHistory.pop();
+      if (!entry) return showToast('Nothing to undo');
+      const layer = state.layers.find(l => l.id === entry.layerId);
+      if (!layer || layer.type !== 'cel') return;
+
+      // Save current state to redo stack
+      const cur = layer.cels[entry.frame];
+      const redoSnap = createBlankCelCanvas();
+      let redoInk = false;
+      if (cur && cur.hasInk) {
+        redoSnap.getContext('2d').drawImage(cur.canvas, 0, 0);
+        redoInk = true;
+      }
+      state.celRedoStack.push({ layerId: entry.layerId, frame: entry.frame, canvas: redoSnap, hasInk: redoInk });
+
+      if (entry.hasInk) {
+        const restored = createBlankCelCanvas();
+        restored.getContext('2d').drawImage(entry.canvas, 0, 0);
+        layer.cels[entry.frame] = { canvas: restored, hasInk: true };
+      } else {
+        delete layer.cels[entry.frame];
+      }
+      state.currentFrame = entry.frame;
+      updatePlayheadUI();
+      renderTimeline();
+      renderInspector();
+      renderStage();
+      showToast('Undo stroke (Ctrl+Z)');
+    }
+
+    function redoCelStroke() {
+      const entry = state.celRedoStack.pop();
+      if (!entry) return showToast('Nothing to redo');
+      const layer = state.layers.find(l => l.id === entry.layerId);
+      if (!layer || layer.type !== 'cel') return;
+
+      const cur = layer.cels[entry.frame];
+      const undoSnap = createBlankCelCanvas();
+      let undoInk = false;
+      if (cur && cur.hasInk) {
+        undoSnap.getContext('2d').drawImage(cur.canvas, 0, 0);
+        undoInk = true;
+      }
+      state.celHistory.push({ layerId: entry.layerId, frame: entry.frame, canvas: undoSnap, hasInk: undoInk });
+
+      if (entry.hasInk) {
+        const restored = createBlankCelCanvas();
+        restored.getContext('2d').drawImage(entry.canvas, 0, 0);
+        layer.cels[entry.frame] = { canvas: restored, hasInk: true };
+      } else {
+        delete layer.cels[entry.frame];
+      }
+      state.currentFrame = entry.frame;
+      updatePlayheadUI();
+      renderTimeline();
+      renderInspector();
+      renderStage();
+      showToast('Redo stroke (Ctrl+Y)');
+    }
+
+    function adjustBrushSize(delta) {
+      state.brushSize = Math.max(1, Math.min(40, state.brushSize + delta));
+      const slider = document.getElementById('brush-size');
+      const label = document.getElementById('brush-size-label');
+      if (slider) slider.value = state.brushSize;
+      if (label) label.textContent = state.brushSize;
+      showToast(`Brush size: ${state.brushSize}px`);
+    }
+
+    function selectBrushSwatch(index) {
+      const color = state.brushPalette[index];
+      if (!color) return;
+      state.brushColor = color;
+      const picker = document.getElementById('brush-color');
+      if (picker) picker.value = color;
+      if (state.activeTool === 'eraser') setTool('brush');
+      showToast(`Ink color #${index + 1}: ${color}`);
+    }
+
     canvas.addEventListener('pointerdown', (e) => {
       const pt = getCanvasCoords(e);
       let layer = getSelectedLayer();
@@ -1047,6 +1210,7 @@
             renderLayers();
           }
         }
+        snapshotCelState(layer, state.currentFrame);
         const cel = ensureCelAtFrame(layer, state.currentFrame);
         const cctx = cel.canvas.getContext('2d');
         cctx.save();
@@ -1171,6 +1335,7 @@
     function clearCurrentCel() {
       const layer = getSelectedLayer();
       if (!layer || layer.type !== 'cel') return;
+      snapshotCelState(layer, state.currentFrame);
       delete layer.cels[state.currentFrame];
       renderTimeline();
       renderStage();
@@ -1185,6 +1350,7 @@
       }
       for (let f = state.currentFrame - 1; f >= 1; f--) {
         if (layer.cels[f] && layer.cels[f].hasInk) {
+          snapshotCelState(layer, state.currentFrame);
           const copy = createBlankCelCanvas();
           copy.getContext('2d').drawImage(layer.cels[f].canvas, 0, 0);
           layer.cels[state.currentFrame] = { canvas: copy, hasInk: true };
@@ -1673,15 +1839,237 @@
       }, 1000 / state.fps);
     }
 
+    // ==================== CONTEXT MENU (RIGHT CLICK) ====================
+    const ctxMenuEl = document.getElementById('ctx-menu');
+    let copiedKeyframe = null;
+
+    function hideContextMenu() {
+      if (!ctxMenuEl) return;
+      ctxMenuEl.classList.add('hidden');
+      ctxMenuEl.innerHTML = '';
+    }
+
+    function showContextMenu(x, y, items) {
+      if (!ctxMenuEl) return;
+      ctxMenuEl.innerHTML = items.map(item => {
+        if (item.type === 'sep') return '<div class="ctx-sep"></div>';
+        if (item.type === 'label') return `<div class="ctx-label">${item.text}</div>`;
+        const disabledAttr = item.disabled ? 'disabled' : '';
+        const kbd = item.shortcut ? `<span class="font-mono-code text-[10px] text-slate-400">${item.shortcut}</span>` : '';
+        return `<button class="ctx-item" data-ctx-action="${item.id}" ${disabledAttr}>
+          <span class="flex items-center gap-2"><span>${item.icon || ''}</span><span>${item.label}</span></span>
+          ${kbd}
+        </button>`;
+      }).join('');
+
+      ctxMenuEl.classList.remove('hidden');
+      const rect = ctxMenuEl.getBoundingClientRect();
+      const clampedX = Math.min(x, window.innerWidth - rect.width - 10);
+      const clampedY = Math.min(y, window.innerHeight - rect.height - 10);
+      ctxMenuEl.style.left = Math.max(10, clampedX) + 'px';
+      ctxMenuEl.style.top = Math.max(10, clampedY) + 'px';
+
+      ctxMenuEl.querySelectorAll('[data-ctx-action]').forEach((btn, idx) => {
+        const entry = items.filter(i => i.type !== 'sep' && i.type !== 'label')[idx];
+        if (!entry || entry.disabled) return;
+        btn.addEventListener('click', () => {
+          hideContextMenu();
+          entry.action();
+        });
+      });
+    }
+
+    function copyCurrentKeyframe() {
+      const layer = getSelectedLayer();
+      if (!layer || layer.type !== 'motion') return showToast('Select a Motion layer first');
+      const tr = getInterpolatedTransform(layer, state.currentFrame);
+      copiedKeyframe = { ...tr };
+      showToast(`Copied transform from F${state.currentFrame}`);
+    }
+
+    function pasteKeyframeAtCurrent() {
+      const layer = getSelectedLayer();
+      if (!layer || layer.type !== 'motion') return showToast('Select a Motion layer first');
+      if (!copiedKeyframe) return showToast('No copied transform to paste');
+      setKeyframeAt(layer, state.currentFrame, copiedKeyframe);
+      renderTimeline();
+      renderInspector();
+      renderStage();
+      showToast(`Pasted keyframe at F${state.currentFrame}`);
+    }
+
+    function centerSelectedMotionLayer() {
+      const layer = getSelectedLayer();
+      if (!layer || layer.type !== 'motion') return;
+      if (state.autoKey || layer.keyframes.some(k => k.frame === state.currentFrame)) {
+        setKeyframeAt(layer, state.currentFrame, { x: CANVAS_W / 2, y: CANVAS_H / 2 });
+      } else if (layer.keyframes[0]) {
+        layer.keyframes[0].x = CANVAS_W / 2;
+        layer.keyframes[0].y = CANVAS_H / 2;
+      }
+      renderInspector();
+      renderTimeline();
+      renderStage();
+      showToast('Centered layer on stage');
+    }
+
+    function resetSelectedMotionTransform() {
+      const layer = getSelectedLayer();
+      if (!layer || layer.type !== 'motion') return;
+      const defaults = { x: CANVAS_W / 2, y: CANVAS_H / 2, scaleX: 1, scaleY: 1, rotation: 0, opacity: 1 };
+      if (state.autoKey || layer.keyframes.some(k => k.frame === state.currentFrame)) {
+        setKeyframeAt(layer, state.currentFrame, defaults);
+      } else if (layer.keyframes[0]) {
+        Object.assign(layer.keyframes[0], defaults);
+      }
+      renderInspector();
+      renderTimeline();
+      renderStage();
+      showToast('Reset transform');
+    }
+
+    // Stage right-click menu
+    canvas.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      const pt = getCanvasCoords(e);
+      let hitLayer = null;
+      for (let i = 0; i < state.layers.length; i++) {
+        const l = state.layers[i];
+        if (!l.visible || l.type !== 'motion') continue;
+        const tr = getInterpolatedTransform(l, state.currentFrame);
+        const hw = (l.width * tr.scaleX) / 2 + 16;
+        const hh = (l.height * tr.scaleY) / 2 + 16;
+        if (Math.abs(pt.x - tr.x) <= hw && Math.abs(pt.y - tr.y) <= hh) {
+          hitLayer = l;
+          break;
+        }
+      }
+      if (hitLayer) {
+        state.selectedLayerId = hitLayer.id;
+        renderLayers();
+        renderInspector();
+        renderTimeline();
+        renderStage();
+      }
+
+      const layer = getSelectedLayer();
+      const isMotion = layer && layer.type === 'motion';
+      const isCel = layer && layer.type === 'cel';
+
+      const items = [
+        { type: 'label', text: hitLayer ? `Object: ${hitLayer.name}` : `Stage · Frame ${state.currentFrame}` },
+        { id: 'tool-brush', icon: '✎', label: 'Switch to Brush', shortcut: 'B', action: () => setTool('brush') },
+        { id: 'tool-eraser', icon: '⌫', label: 'Switch to Eraser', shortcut: 'E', action: () => setTool('eraser') },
+        { id: 'tool-select', icon: '↖', label: 'Switch to Select', shortcut: 'V', action: () => setTool('select') },
+        { type: 'sep' },
+        { id: 'undo', icon: '↶', label: 'Undo Cel Stroke', shortcut: 'Ctrl+Z', disabled: state.celHistory.length === 0, action: undoCelStroke },
+        { id: 'redo', icon: '↷', label: 'Redo Cel Stroke', shortcut: 'Ctrl+Y', disabled: state.celRedoStack.length === 0, action: redoCelStroke },
+        { id: 'dup-cel', icon: '❐', label: 'Duplicate Prev Cel', shortcut: 'D', disabled: !isCel, action: duplicatePrevCel },
+        { id: 'clear-cel', icon: '🗑', label: 'Clear Frame Cel', shortcut: 'Del', disabled: !isCel, action: clearCurrentCel },
+        { type: 'sep' },
+        { id: 'add-kf', icon: '◆', label: 'Toggle Keyframe Here', disabled: !isMotion, action: addOrToggleKeyframeAtCurrent },
+        { id: 'copy-kf', icon: '📋', label: 'Copy Transform', disabled: !isMotion, action: copyCurrentKeyframe },
+        { id: 'paste-kf', icon: '📌', label: 'Paste Keyframe', disabled: !isMotion || !copiedKeyframe, action: pasteKeyframeAtCurrent },
+        { id: 'center-l', icon: '⊕', label: 'Center on Stage', disabled: !isMotion, action: centerSelectedMotionLayer },
+        { id: 'reset-l', icon: '↺', label: 'Reset Transform', disabled: !isMotion, action: resetSelectedMotionTransform },
+        { type: 'sep' },
+        { id: 'onion', icon: '🧅', label: state.onionSkin ? 'Disable Onion Skin' : 'Enable Onion Skin', shortcut: 'O', action: () => { toggleOnionSkin(); showToast(state.onionSkin ? 'Onion Skin ON' : 'Onion Skin OFF'); } },
+        { id: 'export-png', icon: '🖼️', label: 'Export Frame PNG', action: exportCurrentFramePNG }
+      ];
+      showContextMenu(e.clientX, e.clientY, items);
+    });
+
+    // Layer list right-click menu
+    document.getElementById('layer-list')?.addEventListener('contextmenu', (e) => {
+      const row = e.target.closest('[onclick^="selectLayer"]');
+      if (!row) return;
+      e.preventDefault();
+      const match = row.getAttribute('onclick')?.match(/selectLayer\('([^']+)'\)/);
+      const id = match ? match[1] : null;
+      if (!id) return;
+      selectLayer(id);
+      const layer = state.layers.find(l => l.id === id);
+      if (!layer) return;
+
+      showContextMenu(e.clientX, e.clientY, [
+        { type: 'label', text: `Layer: ${layer.name}` },
+        { id: 'vis', icon: layer.visible ? '🚫' : '👁️', label: layer.visible ? 'Hide Layer' : 'Show Layer', action: () => toggleLayerVisibility(id) },
+        { id: 'up', icon: '↑', label: 'Move Layer Up', action: () => moveLayerOrder(-1) },
+        { id: 'down', icon: '↓', label: 'Move Layer Down', action: () => moveLayerOrder(1) },
+        { type: 'sep' },
+        { id: 'new-cel', icon: '✎', label: 'New Cel Layer Above', shortcut: 'C', action: addCelLayer },
+        { id: 'new-orb', icon: '◆', label: 'New Motion Orb Above', action: () => addMotionLayer('circle') },
+        { type: 'sep' },
+        { id: 'del', icon: '✕', label: 'Delete Layer', disabled: state.layers.length <= 1, action: deleteSelectedLayer }
+      ]);
+    });
+
+    // Timeline right-click menu
+    document.getElementById('timeline-scroll-area')?.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      const scrollArea = document.getElementById('timeline-scroll-area');
+      const rect = scrollArea.getBoundingClientRect();
+      const xInGrid = e.clientX - rect.left + scrollArea.scrollLeft;
+      const frame = Math.max(1, Math.min(TOTAL_FRAMES, Math.floor(xInGrid / FRAME_COL_WIDTH) + 1));
+      goToFrame(frame);
+
+      const layer = getSelectedLayer();
+      const isMotion = layer && layer.type === 'motion';
+      const isCel = layer && layer.type === 'cel';
+
+      showContextMenu(e.clientX, e.clientY, [
+        { type: 'label', text: `Timeline · Frame ${frame}` },
+        { id: 'kf', icon: '◆', label: 'Toggle Keyframe', disabled: !isMotion, action: addOrToggleKeyframeAtCurrent },
+        { id: 'paste', icon: '📌', label: 'Paste Keyframe', disabled: !isMotion || !copiedKeyframe, action: pasteKeyframeAtCurrent },
+        { id: 'dup', icon: '❐', label: 'Duplicate Prev Cel', disabled: !isCel, action: duplicatePrevCel },
+        { id: 'clr', icon: '🗑', label: 'Clear Frame Cel', disabled: !isCel, action: clearCurrentCel },
+        { type: 'sep' },
+        { id: 'play', icon: state.isPlaying ? '⏸' : '▶', label: state.isPlaying ? 'Pause Playback' : 'Play from Here', shortcut: 'Space', action: togglePlay },
+        { id: 'audio', icon: '♪', label: 'Upload Audio Track', action: triggerAudioUpload }
+      ]);
+    });
+
+    document.addEventListener('pointerdown', (e) => {
+      if (ctxMenuEl && !ctxMenuEl.contains(e.target)) hideContextMenu();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') hideContextMenu();
+    });
+
     // ==================== KEYBOARD SHORTCUTS ====================
     window.addEventListener('keydown', (e) => {
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+      const mod = e.ctrlKey || e.metaKey;
+
+      // Undo / Redo drawing strokes
+      if (mod && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) redoCelStroke();
+        else undoCelStroke();
+        return;
+      }
+      if (mod && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        redoCelStroke();
+        return;
+      }
+
       if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
       else if (e.key === 'v' || e.key === 'V') setTool('select');
       else if (e.key === 'b' || e.key === 'B') setTool('brush');
       else if (e.key === 'e' || e.key === 'E') setTool('eraser');
-      else if (e.key === ',') stepFrame(-1);
-      else if (e.key === '.') stepFrame(1);
+      else if (e.key === '[') adjustBrushSize(-2);
+      else if (e.key === ']') adjustBrushSize(2);
+      else if (e.key === 'o' || e.key === 'O') { toggleOnionSkin(); showToast(state.onionSkin ? 'Onion Skin ON (O)' : 'Onion Skin OFF (O)'); }
+      else if (e.key === 'd' || e.key === 'D') duplicatePrevCel();
+      else if (e.key === 'c' || e.key === 'C') addCelLayer();
+      else if (e.key === 'Backspace' || e.key === 'Delete') {
+        const l = getSelectedLayer();
+        if (l && l.type === 'cel') { e.preventDefault(); clearCurrentCel(); }
+      }
+      else if (/^[1-8]$/.test(e.key)) selectBrushSwatch(Number(e.key) - 1);
+      else if (e.key === ',' || e.key === 'ArrowLeft') stepFrame(-1);
+      else if (e.key === '.' || e.key === 'ArrowRight') stepFrame(1);
     });
 
     // ==================== AUTH & CLOUD SESSION ====================
@@ -2058,4 +2446,4 @@
   </script>
 </body>
 </html>
-正在顯示index-v6.html。
+正在顯示index-v8.html。
