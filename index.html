@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AnimForge Studio — Keyframe & Frame-by-Frame 2D Animation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0d0f12;
+      color: #e4e7ec;
+      overflow: hidden;
+    }
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #14171c; }
+    ::-webkit-scrollbar-thumb { background: #2d333f; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #454e5e; }
+
+    /* Workspace subtle grid pattern */
+    .stage-workspace {
+      background-color: #0b0d10;
+      background-image:
+        radial-gradient(#1f242e 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Checkered transparency inside stage if needed */
+    .stage-checker {
+      background-image:
+        linear-gradient(45deg, #161920 25%, transparent 25%),
+        linear-gradient(-45deg, #161920 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #161920 75%),
+        linear-gradient(-45deg, transparent 75%, #161920 75%);
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+    }
+
+    /* Custom range sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      background: #232832;
+      height: 5px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #6366f1;
+      cursor: pointer;
+      border: 2px solid #e0e7ff;
+      transition: transform 0.1s;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Diamond keyframe marker */
+    .keyframe-diamond {
+      width: 10px;
+      height: 10px;
+      transform: rotate(45deg);
+      transition: transform 0.1s, background-color 0.15s;
+    }
+    .keyframe-diamond:hover {
+      transform: rotate(45deg) scale(1.25);
+    }
+
+    /* Tutorial UI Spotlight Ring */
+    .tutorial-highlight {
+      position: relative;
+      z-index: 45 !important;
+      box-shadow: 0 0 0 3px #818cf8, 0 0 28px rgba(99, 102, 241, 0.75) !important;
+      border-radius: 10px;
+      transition: box-shadow 0.25s ease;
+    }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col">
+
+  <!-- ==================== 0. LANDING / AUTH GATE (SHOWN WHEN SIGNED OUT) ==================== -->
+  <div id="landing-gate" class="fixed inset-0 z-[80] bg-[#0b0d11] overflow-y-auto flex flex-col">
+    <!-- Top Navbar -->
+    <nav class="w-full max-w-6xl mx-auto px-6 py-5 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/25">
+          <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <span class="font-bold text-base tracking-tight text-white">AnimForge <span class="text-indigo-400">Studio</span></span>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <button onclick="openAuthModal('signin')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-[#171b24] transition">
+          Sign In
+        </button>
+        <button onclick="openAuthModal('signup')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/25 transition">
+          Create Free Account
+        </button>
+      </div>
+    </nav>
+
+    <!-- Hero & Intro Section -->
+    <main class="flex-1 w-full max-w-6xl mx-auto px-6 py-8 md:py-14 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <!-- Left Pitch -->
+      <div class="lg:col-span-7 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-medium">
+          <span class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span>
+          Browser-Based 2D Animation Suite
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.12]">
+          Keyframe Motion + <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400">Frame-by-Frame</span> Cel Animation.
+        </h1>
+
+        <p class="text-sm sm:text-base text-slate-400 leading-relaxed max-w-xl">
+          Create smooth tweened motion graphics alongside hand-drawn cel effects, onion skinning, synced audio waveforms, and one-click <strong class="text-slate-200">.MP4</strong> video export—right in your browser.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <button onclick="openAuthModal('signup')" class="px-6 py-3 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white shadow-xl shadow-indigo-600/25 transition">
+            Create Account to Start Editing →
+          </button>
+          <button onclick="openAuthModal('signin')" class="px-5 py-3 rounded-xl text-sm font-semibold bg-[#161a23] hover:bg-[#1e2430] text-slate-200 border border-[#2a3140] transition">
+            I Already Have an Account
+          </button>
+        </div>
+
+        <!-- Feature Highlights -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4">
+          <div class="p-3.5 rounded-2xl bg-[#131720] border border-[#222836] space-y-1">
+            <div class="text-indigo-400 text-sm font-bold">◆ Keyframe Motion</div>
+            <p class="text-xs text-slate-400">Auto-key X/Y, scale, rotation & easing curves on a dope sheet.</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-[#131720] border border-[#222836] space-y-1">
+            <div class="text-pink-400 text-sm font-bold">✎ Cel Drawing</div>
+            <p class="text-xs text-slate-400">Hand-draw frame-by-frame with red/blue onion skinning.</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-[#131720] border border-[#222836] space-y-1">
+            <div class="text-emerald-400 text-sm font-bold">🎞️ Audio & .MP4</div>
+            <p class="text-xs text-slate-400">Upload audio tracks with live waveforms and export H.264 MP4.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Embedded Sign In / Create Account Card -->
+      <div class="lg:col-span-5">
+        <div class="bg-[#141821] border border-[#283040] rounded-2xl p-6 shadow-2xl space-y-5">
+          <!-- Mode Switch Tabs -->
+          <div class="grid grid-cols-2 p-1 rounded-xl bg-[#0d1016] border border-[#222836] text-xs font-semibold">
+            <button id="gate-tab-signup" onclick="switchAuthTab('signup')" class="py-2 rounded-lg bg-indigo-600 text-white shadow transition">
+              Create Account
+            </button>
+            <button id="gate-tab-signin" onclick="switchAuthTab('signin')" class="py-2 rounded-lg text-slate-400 hover:text-white transition">
+              Sign In
+            </button>
+          </div>
+
+          <div>
+            <h2 id="auth-form-title" class="text-lg font-bold text-white">Create your Studio Account</h2>
+            <p id="auth-form-subtitle" class="text-xs text-slate-400 mt-0.5">Sign up to unlock the full 2D animation editor & save your workspace.</p>
+          </div>
+
+          <div id="auth-error-box" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-300 text-xs"></div>
+
+          <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
+            <div id="auth-name-group">
+              <label class="text-[11px] font-medium text-slate-300 block mb-1">Creator Name</label>
+              <input id="auth-name" type="text" placeholder="e.g. Alex Rivera"
+                class="w-full bg-[#0e1117] border border-[#2a3242] focus:border-indigo-500 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
+            </div>
+
+            <div>
+              <label class="text-[11px] font-medium text-slate-300 block mb-1">Email Address</label>
+              <input id="auth-email" type="email" required placeholder="you@studio.com"
+                class="w-full bg-[#0e1117] border border-[#2a3242] focus:border-indigo-500 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
+            </div>
+
+            <div>
+              <label class="text-[11px] font-medium text-slate-300 block mb-1">Password</label>
+              <input id="auth-password" type="password" required minlength="6" placeholder="At least 6 characters"
+                class="w-full bg-[#0e1117] border border-[#2a3242] focus:border-indigo-500 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
+            </div>
+
+            <button id="auth-submit-btn" type="submit"
+              class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-bold shadow-lg shadow-indigo-600/25 transition">
+              Create Account & Enter Studio
+            </button>
+
+            <div class="relative flex items-center py-1">
+              <div class="flex-grow border-t border-[#262d3d]"></div>
+              <span class="px-2.5 text-[10px] uppercase tracking-wider text-slate-500">or</span>
+              <div class="flex-grow border-t border-[#262d3d]"></div>
+            </div>
+
+            <button id="google-signin-btn" type="button" onclick="handleGoogleSignIn()"
+              class="w-full py-2.5 px-4 rounded-xl bg-[#0e1117] hover:bg-[#171c26] border border-[#2c3547] text-slate-100 text-xs font-semibold flex items-center justify-center gap-2.5 transition">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.88z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.21v3.1C3.18 21.3 7.26 24 12 24z"/>
+                <path fill="#FBBC05" d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.62H1.21A11.98 11.98 0 0 0 0 12c0 1.94.46 3.77 1.21 5.38l4.07-3.1z"/>
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.26 0 3.18 2.7 1.21 6.62l4.07 3.1c.95-2.85 3.6-4.96 6.72-4.96z"/>
+              </svg>
+              <span>Continue with Google</span>
+            </button>
+          </form>
+
+          <div class="pt-2 border-t border-[#222836] flex items-center justify-between text-[11px] text-slate-500">
+            <span>Editor locked until signed in</span>
+            <span class="text-emerald-400/90">● Cloud-Ready Auth</span>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== 1. TOP TOOLBAR ==================== -->
+  <header class="h-13 min-h-[52px] bg-[#14171d] border-b border-[#242933] px-3 flex items-center justify-between gap-2 z-20">
+    <!-- Left: Brand Logo -->
+    <div class="flex items-center gap-2.5 shrink-0">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+        <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-1.5">
+          <span class="font-bold text-sm tracking-tight text-white">AnimForge</span>
+          <span class="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Studio</span>
+        </div>
+        <p class="text-[10px] text-slate-400 hidden sm:block">Hybrid Motion & Cel Animator</p>
+      </div>
+    </div>
+
+    <!-- Center: Tools & Creation Actions -->
+    <div id="toolbar-tools" class="flex items-center gap-1.5 bg-[#0d0f13] p-1 rounded-xl border border-[#232833] overflow-x-auto">
+      <!-- Mode Tools -->
+      <button id="tool-select" onclick="setTool('select')" title="Select & Transform Motion Layer (V)"
+        class="tool-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition bg-indigo-600 text-white shadow">
+        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5" />
+        </svg>
+        <span class="hidden md:inline">Select</span>
+      </button>
+
+      <button id="tool-brush" onclick="setTool('brush')" title="Frame-by-Frame Brush (B)"
+        class="tool-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-[#1c2029] transition">
+        <svg class="w-3.5 h-3.5 text-pink-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+        </svg>
+        <span class="hidden md:inline">Brush</span>
+      </button>
+
+      <button id="tool-eraser" onclick="setTool('eraser')" title="Cel Eraser (E)"
+        class="tool-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-[#1c2029] transition">
+        <svg class="w-3.5 h-3.5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+        </svg>
+        <span class="hidden md:inline">Eraser</span>
+      </button>
+
+      <div class="h-5 w-[1px] bg-[#252a35] mx-0.5"></div>
+
+      <!-- Add Layers -->
+      <button onclick="addMotionLayer('rect')" title="Add Motion Rectangle"
+        class="flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-[#1c2029] hover:text-white transition">
+        <span class="w-3 h-3 rounded-sm border-2 border-indigo-400 inline-block"></span>
+        <span class="hidden lg:inline">+ Rect</span>
+      </button>
+
+      <button onclick="addMotionLayer('circle')" title="Add Motion Circle"
+        class="flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-[#1c2029] hover:text-white transition">
+        <span class="w-3 h-3 rounded-full border-2 border-emerald-400 inline-block"></span>
+        <span class="hidden lg:inline">+ Circle</span>
+      </button>
+
+      <button onclick="addMotionLayer('text')" title="Add Motion Text"
+        class="flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-[#1c2029] hover:text-white transition">
+        <span class="font-bold text-sky-400 text-xs">T</span>
+        <span class="hidden lg:inline">+ Text</span>
+      </button>
+
+      <button onclick="addCelLayer()" title="Add Frame-by-Frame Cel Drawing Layer"
+        class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-pink-500/15 text-pink-300 border border-pink-500/30 hover:bg-pink-500/25 transition">
+        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+        </svg>
+        <span class="hidden sm:inline">+ Cel Layer</span>
+      </button>
+
+      <!-- Add Audio Upload Button -->
+      <button onclick="triggerAudioUpload()" title="Upload Audio Track (.mp3, .wav, .ogg, .m4a)"
+        class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition">
+        <span>♪</span>
+        <span class="hidden sm:inline">+ Audio</span>
+      </button>
+      <input id="audio-file-input" type="file" accept=".mp3,.wav,.ogg,.m4a,audio/*" class="hidden" onchange="handleAudioFileSelected(event)" />
+    </div>
+
+    <!-- Contextual Brush / Onion Skin Controls + Tutorial + Export -->
+    <div class="flex items-center gap-2 shrink-0">
+      <!-- Brush Settings Pill -->
+      <div id="brush-controls" class="hidden xl:flex items-center gap-2 bg-[#1b1f27] px-2.5 py-1 rounded-lg border border-[#2a303c]">
+        <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer" title="Brush Color">
+          <span>Ink</span>
+          <input id="brush-color" type="color" value="#38bdf8" class="w-5 h-5 rounded cursor-pointer bg-transparent border-0 p-0" />
+        </label>
+        <div class="h-4 w-[1px] bg-[#2e3543]"></div>
+        <label class="flex items-center gap-1.5 text-[11px] text-slate-300" title="Brush Size">
+          <span>Size</span>
+          <input id="brush-size" type="range" min="1" max="40" value="6" class="w-14" />
+          <span id="brush-size-label" class="font-mono-code text-[10px] w-4 text-slate-400">6</span>
+        </label>
+        <div class="h-4 w-[1px] bg-[#2e3543]"></div>
+        <button id="onion-skin-btn" onclick="toggleOnionSkin()" title="Toggle Onion Skinning (Previous = Red, Next = Blue)"
+          class="flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 transition">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <circle cx="9" cy="12" r="5" />
+            <circle cx="15" cy="12" r="5" />
+          </svg>
+          <span>Onion</span>
+        </button>
+      </div>
+
+      <!-- Auto-Keyframe Toggle -->
+      <button id="auto-key-btn" onclick="toggleAutoKey()" title="Auto-Keyframe: Automatically inserts a keyframe when moving/scaling a Motion Layer"
+        class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-rose-500/20 text-rose-300 border border-rose-500/40 transition">
+        <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+        <span class="hidden lg:inline">Auto-Key</span>
+      </button>
+
+      <!-- Tutorial Guide Button -->
+      <button id="tutorial-header-btn" onclick="openTutorial(0)" title="Interactive Step-by-Step Tutorial Guide"
+        class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 transition">
+        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+        <span>Tutorial</span>
+      </button>
+
+      <!-- Export Button -->
+      <button id="export-header-btn" onclick="openExportModal()"
+        class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white shadow-md shadow-indigo-600/20 transition">
+        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+        </svg>
+        <span>Export</span>
+      </button>
+
+      <!-- User Account Pill & Sign Out -->
+      <div class="flex items-center gap-1.5 pl-1.5 border-l border-[#262c38]">
+        <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[#1b2029] border border-[#2a3140]" title="Signed-in Creator Account">
+          <span id="user-avatar-badge" class="w-5 h-5 rounded-full bg-indigo-500/30 text-indigo-300 font-bold text-[10px] flex items-center justify-center">U</span>
+          <span id="user-display-name" class="text-[11px] font-medium text-slate-200 max-w-[84px] truncate hidden md:inline">Creator</span>
+        </div>
+        <button onclick="signOutUser()" title="Sign Out"
+          class="px-2 py-1.5 rounded-lg text-[11px] font-medium text-slate-400 hover:text-rose-300 hover:bg-rose-500/15 transition">
+          Sign Out
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE AREA ==================== -->
+  <div class="flex-1 flex min-h-0 overflow-hidden">
+
+    <!-- ==================== 2. LEFT PANEL (LAYERS & OBJECTS) ==================== -->
+    <aside id="panel-layers" class="w-60 lg:w-64 bg-[#13161c] border-r border-[#242933] flex flex-col shrink-0">
+      <div class="p-2.5 border-b border-[#242933] flex items-center justify-between">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Layers & Stack</span>
+        <div class="flex items-center gap-1">
+          <button onclick="moveLayerOrder(-1)" title="Move Layer Up" class="p-1 rounded hover:bg-[#222733] text-slate-400 hover:text-white text-xs">↑</button>
+          <button onclick="moveLayerOrder(1)" title="Move Layer Down" class="p-1 rounded hover:bg-[#222733] text-slate-400 hover:text-white text-xs">↓</button>
+          <button onclick="deleteSelectedLayer()" title="Delete Selected Layer" class="p-1 rounded hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 text-xs">✕</button>
+        </div>
+      </div>
+
+      <!-- Layer List Container -->
+      <div id="layer-list" class="flex-1 overflow-y-auto p-2 space-y-1.5">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- Quick Layer Footer -->
+      <div class="p-2 border-t border-[#242933] bg-[#101318] grid grid-cols-2 gap-1.5 text-[11px]">
+        <button onclick="addMotionLayer('circle')" class="py-1.5 px-2 rounded-lg bg-[#1b202b] hover:bg-[#252c3b] text-indigo-300 font-medium flex items-center justify-center gap-1 transition">
+          <span>◆ + Motion</span>
+        </button>
+        <button onclick="addCelLayer()" class="py-1.5 px-2 rounded-lg bg-[#1b202b] hover:bg-[#252c3b] text-pink-300 font-medium flex items-center justify-center gap-1 transition">
+          <span>✎ + Cel Draw</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==================== 3. CENTER STAGE (INTERACTIVE CANVAS) ==================== -->
+    <main id="stage-container" class="flex-1 stage-workspace relative flex items-center justify-center p-4 overflow-hidden">
+      <!-- First-Load Welcome Quick-Launch Banner -->
+      <div id="welcome-banner" class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 z-30 bg-[#161b24]/95 backdrop-blur-md border border-indigo-500/40 rounded-2xl px-4 py-2.5 shadow-2xl flex items-center gap-3 max-w-lg w-[92%]">
+        <div class="w-8 h-8 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center shrink-0 text-sm font-bold">✦</div>
+        <div class="flex-1 min-w-0">
+          <div class="text-xs font-semibold text-white">New to AnimForge Studio?</div>
+          <div class="text-[11px] text-slate-400 truncate">Learn Keyframe Motion + Frame-by-Frame Cel Drawing in 60 seconds.</div>
+        </div>
+        <button onclick="openTutorial(0); dismissWelcomeBanner();" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shrink-0 transition">
+          Start Tour
+        </button>
+        <button onclick="dismissWelcomeBanner()" title="Dismiss" class="text-slate-400 hover:text-white text-xs px-1">✕</button>
+      </div>
+
+      <!-- Floating Mode / Hint Pill -->
+      <div id="stage-badge" class="absolute top-3 left-3 z-10 flex items-center gap-2 px-3 py-1 rounded-full bg-[#151921]/90 backdrop-blur border border-[#29303d] text-[11px] text-slate-300 shadow-lg">
+        <span id="stage-mode-dot" class="w-2 h-2 rounded-full bg-indigo-400"></span>
+        <span id="stage-mode-text">Motion Mode: Drag object or handles</span>
+      </div>
+
+      <!-- Stage Zoom / Background Controls -->
+      <div class="absolute top-3 right-3 z-10 flex items-center gap-1.5 bg-[#151921]/90 backdrop-blur px-2.5 py-1 rounded-full border border-[#29303d] text-[11px] text-slate-300 shadow-lg">
+        <label class="flex items-center gap-1 cursor-pointer" title="Stage Background Color">
+          <span class="text-slate-400">BG</span>
+          <input id="stage-bg-color" type="color" value="#161922" onchange="updateStageBg(this.value)" class="w-4 h-4 rounded cursor-pointer bg-transparent border-0 p-0" />
+        </label>
+        <span class="text-slate-600">|</span>
+        <span class="font-mono-code text-slate-400">1280×720</span>
+      </div>
+
+      <!-- Responsive 16:9 Canvas Wrapper -->
+      <div id="canvas-wrapper" class="relative shadow-2xl shadow-black/80 rounded-lg overflow-hidden border border-[#2e3545] bg-[#161922]" style="aspect-ratio: 16/9;">
+        <canvas id="main-canvas" width="1280" height="720" class="w-full h-full block cursor-crosshair"></canvas>
+      </div>
+    </main>
+
+    <!-- ==================== 4. RIGHT PANEL (PROPERTIES & KEYFRAME INSPECTOR) ==================== -->
+    <aside id="panel-inspector" class="w-64 lg:w-72 bg-[#13161c] border-l border-[#242933] flex flex-col shrink-0 overflow-y-auto">
+      <div class="p-2.5 border-b border-[#242933] flex items-center justify-between">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Inspector</span>
+        <span id="inspector-frame-badge" class="font-mono-code text-[11px] px-2 py-0.5 rounded bg-[#1e232d] text-indigo-300">F 01 / 48</span>
+      </div>
+
+      <!-- Dynamic Inspector Content -->
+      <div id="inspector-content" class="p-3 space-y-4 flex-1">
+        <!-- Populated dynamically based on selected layer type -->
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==================== 5. BOTTOM PANEL (UNIFIED DOPE SHEET / TIMELINE) ==================== -->
+  <section id="panel-timeline" class="h-60 min-h-[225px] bg-[#11141a] border-t border-[#242933] flex flex-col shrink-0 z-20">
+    <!-- Timeline Playback Transport Bar -->
+    <div class="h-10 bg-[#151921] border-b border-[#242933] px-3 flex items-center justify-between gap-2">
+      <!-- Left: Playback Controls -->
+      <div class="flex items-center gap-1.5">
+        <button onclick="goToFrame(1)" title="First Frame" class="p-1.5 rounded-lg hover:bg-[#232936] text-slate-300 text-xs">⏮</button>
+        <button onclick="stepFrame(-1)" title="Previous Frame (,)" class="p-1.5 rounded-lg hover:bg-[#232936] text-slate-300 text-xs">◀</button>
+        <button id="play-btn" onclick="togglePlay()" title="Play / Pause (Space)"
+          class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow transition">
+          <span id="play-icon">▶</span>
+          <span id="play-text">Play</span>
+        </button>
+        <button onclick="stepFrame(1)" title="Next Frame (.)" class="p-1.5 rounded-lg hover:bg-[#232936] text-slate-300 text-xs">▶</button>
+        <button onclick="goToFrame(TOTAL_FRAMES)" title="Last Frame" class="p-1.5 rounded-lg hover:bg-[#232936] text-slate-300 text-xs">⏭</button>
+
+        <button id="loop-btn" onclick="toggleLoop()" title="Toggle Loop"
+          class="ml-1 px-2 py-1 rounded-lg text-[11px] font-medium bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 transition">
+          🔁 Loop
+        </button>
+      </div>
+
+      <!-- Center: Timecode & FPS -->
+      <div class="hidden sm:flex items-center gap-3">
+        <div class="font-mono-code text-xs bg-[#0d0f14] px-2.5 py-1 rounded-lg border border-[#232833] text-slate-200">
+          Frame <span id="timeline-frame-display" class="text-indigo-400 font-bold">01</span> / 48
+          <span class="text-slate-600 mx-1">|</span>
+          <span id="timeline-time-display" class="text-slate-400">0.04s</span>
+        </div>
+
+        <label class="flex items-center gap-1.5 text-[11px] text-slate-400">
+          <span>FPS</span>
+          <select id="fps-select" onchange="changeFPS(this.value)" class="bg-[#1b202a] border border-[#2b3240] rounded px-1.5 py-0.5 text-slate-200 font-mono-code text-[11px] outline-none">
+            <option value="12">12</option>
+            <option value="24" selected>24</option>
+            <option value="30">30</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- Right: Quick Keyframe / Cel / Audio Action -->
+      <div class="flex items-center gap-1.5">
+        <button onclick="triggerAudioUpload()" class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#1d222c] hover:bg-[#272e3b] text-[11px] font-medium text-emerald-300 border border-[#2e3545] transition">
+          <span>♪ Audio</span>
+        </button>
+        <button onclick="addOrToggleKeyframeAtCurrent()" class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#1d222c] hover:bg-[#272e3b] text-[11px] font-medium text-amber-300 border border-[#2e3545] transition">
+          <span>◆ Keyframe</span>
+        </button>
+        <button onclick="duplicatePrevCel()" class="hidden md:flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#1d222c] hover:bg-[#272e3b] text-[11px] font-medium text-pink-300 border border-[#2e3545] transition">
+          <span>❐ Dup Cel</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Dope Sheet Grid Area -->
+    <div class="flex-1 flex min-h-0 overflow-hidden">
+      <!-- Left Track Headers -->
+      <div id="timeline-track-headers" class="w-48 sm:w-56 bg-[#13161c] border-r border-[#242933] flex flex-col shrink-0 overflow-y-hidden">
+        <div class="h-7 border-b border-[#242933] px-3 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+          <span>Dope Sheet Tracks</span>
+          <span class="text-[9px] text-slate-600">AUDIO & LAYERS</span>
+        </div>
+        <div id="track-labels-list" class="flex-1 overflow-y-auto">
+          <!-- Synced track names + Audio track header -->
+        </div>
+      </div>
+
+      <!-- Right Scrollable Frame Grid + Scrubber -->
+      <div id="timeline-scroll-area" class="flex-1 overflow-x-auto overflow-y-auto relative bg-[#0e1015]">
+        <div id="timeline-grid-inner" class="relative min-w-max">
+          <!-- Frame Ruler (Frames 1..48) -->
+          <div id="frame-ruler" class="h-7 bg-[#151921] border-b border-[#242933] flex items-end sticky top-0 z-20 cursor-pointer">
+            <!-- Frame ticks generated by JS -->
+          </div>
+
+          <!-- Track Rows (Audio Waveform Row + Layer Rows) -->
+          <div id="track-rows-container" class="relative">
+            <!-- Track cells & keyframe diamonds generated by JS -->
+          </div>
+
+          <!-- Red Playhead Line -->
+          <div id="playhead" class="absolute top-0 bottom-0 w-[2px] bg-rose-500 pointer-events-none z-30" style="left: 14px;">
+            <div class="w-3 h-3 bg-rose-500 rounded-sm rotate-45 -translate-x-[5px] -translate-y-[2px] shadow"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== INTERACTIVE TUTORIAL GUIDE MODAL ==================== -->
+  <div id="tutorial-modal" class="fixed inset-0 bg-black/55 backdrop-blur-[1px] hidden items-center justify-center z-[70] p-4 pointer-events-auto">
+    <div class="bg-[#151922] border border-[#2f3748] rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh] relative z-[75]">
+      <!-- Modal Header -->
+      <div class="px-5 py-3.5 bg-[#1a1f2b] border-b border-[#293040] flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center justify-center text-sm">📖</span>
+          <div>
+            <h3 class="text-sm font-bold text-white">AnimForge Studio Interactive Guide</h3>
+            <p class="text-[11px] text-slate-400">Master Keyframe Motion, Frame-by-Frame Cel Drawing & Audio Sync</p>
+          </div>
+        </div>
+        <button onclick="closeTutorial()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-[#252c3b] text-xs">✕</button>
+      </div>
+
+      <!-- Step Tabs -->
+      <div id="tutorial-step-tabs" class="grid grid-cols-4 bg-[#11141c] border-b border-[#242a38] text-[11px] font-medium">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Step Content Body -->
+      <div id="tutorial-body" class="p-5 overflow-y-auto space-y-4 text-xs text-slate-300 flex-1">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Quick-Reference Shortcut Strip -->
+      <div class="px-5 py-2.5 bg-[#10131a] border-t border-[#232936] flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400">
+        <div class="flex flex-wrap items-center gap-2">
+          <span><kbd class="px-1.5 py-0.5 rounded bg-[#1e2430] text-slate-200 font-mono-code">Space</kbd> Play/Pause</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-[#1e2430] text-slate-200 font-mono-code">V</kbd> Select</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-[#1e2430] text-slate-200 font-mono-code">B</kbd> Brush</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-[#1e2430] text-slate-200 font-mono-code">E</kbd> Eraser</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-[#1e2430] text-slate-200 font-mono-code">, / .</kbd> Step Frame</span>
+        </div>
+      </div>
+
+      <!-- Footer Navigation -->
+      <div class="px-5 py-3 bg-[#181d27] border-t border-[#293040] flex items-center justify-between">
+        <button onclick="closeTutorial()" class="px-3 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-[#232a38] transition">
+          Skip Tour
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="tut-prev-btn" onclick="prevTutorialStep()" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#222836] hover:bg-[#2c3446] text-slate-200 transition">
+            ← Back
+          </button>
+          <button id="tut-next-btn" onclick="nextTutorialStep()" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow transition">
+            Next →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== EXPORT & PREVIEW MODAL ==================== -->
+  <div id="export-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-[#161a22] border border-[#2b3240] rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+          Export Animation
+        </h3>
+        <button onclick="closeExportModal()" class="text-slate-400 hover:text-white p-1">✕</button>
+      </div>
+
+      <p class="text-xs text-slate-400 leading-relaxed">
+        Render your combined keyframe motion, frame-by-frame cel drawings, and synced audio track into a high-quality video or project file.
+      </p>
+
+      <!-- Live Progress Box -->
+      <div id="export-status" class="hidden p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-500/35 space-y-2">
+        <div class="flex items-center justify-between text-xs text-indigo-200 font-medium">
+          <span class="flex items-center gap-2">
+            <svg class="w-4 h-4 animate-spin text-indigo-400" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+            <span id="export-status-text">Encoding MP4...</span>
+          </span>
+          <span id="export-percent" class="font-mono-code text-[11px] text-indigo-300">0%</span>
+        </div>
+        <div class="w-full h-2 bg-[#0e1117] rounded-full overflow-hidden">
+          <div id="export-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-150" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-2.5">
+        <button id="btn-export-mp4" onclick="exportVideoMP4()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-bold flex items-center justify-between transition shadow-lg shadow-indigo-600/25">
+          <span class="flex items-center gap-2"><span>🎞️ Export Video (.MP4)</span></span>
+          <span class="text-[10px] font-normal px-2 py-0.5 rounded bg-white/15">H.264 + Audio</span>
+        </button>
+
+        <button onclick="exportVideoWebM()" class="w-full py-2.5 px-4 rounded-xl bg-[#202632] hover:bg-[#2a3242] text-slate-200 text-xs font-semibold flex items-center justify-between border border-[#313a4b] transition">
+          <span>🎬 Export Video (.WebM)</span>
+          <span class="text-[10px] text-slate-400 font-normal">VP8/VP9 + Audio</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="exportCurrentFramePNG()" class="py-2.5 px-3 rounded-xl bg-[#202632] hover:bg-[#2a3242] text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 border border-[#313a4b] transition">
+            <span>🖼️ Frame (.PNG)</span>
+          </button>
+          <button onclick="exportProjectJSON()" class="py-2.5 px-3 rounded-xl bg-[#202632] hover:bg-[#2a3242] text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 border border-[#313a4b] transition">
+            <span>💾 Project (.JSON)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-64 right-5 bg-[#1e232e] border border-indigo-500/40 text-white text-xs px-3.5 py-2 rounded-xl shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
+
+  <script>
+    /**
+     * ============================================================================
+     * ANIMFORGE STUDIO — HYBRID KEYFRAME + FRAME-BY-FRAME + AUDIO ENGINE
+     * ============================================================================
+     */
+
+    const TOTAL_FRAMES = 48;
+    const FRAME_COL_WIDTH = 28; // px per frame in timeline
+    const CANVAS_W = 1280;
+    const CANVAS_H = 720;
+
+    const canvas = document.getElementById('main-canvas');
+    const ctx = canvas.getContext('2d');
+
+    // Core Studio State
+    const state = {
+      currentUser: null,
+      authMode: 'signup',
+      currentFrame: 1,
+      fps: 24,
+      isPlaying: false,
+      loop: true,
+      activeTool: 'select', // 'select' | 'brush' | 'eraser'
+      autoKey: true,
+      onionSkin: true,
+      onionOpacity: 0.28,
+      brushColor: '#38bdf8',
+      brushSize: 7,
+      stageBg: '#161922',
+      selectedLayerId: null,
+      layers: [], // Ordered top-to-bottom visually in layer panel; rendered bottom-to-top
+      dragState: null, // For moving/scaling/rotating motion objects
+      isDrawing: false,
+      lastDrawPoint: null,
+      scrubbing: false,
+      draggingKeyframe: null,
+      // Audio Track State
+      audio: {
+        buffer: null,
+        name: '',
+        peaks: [],
+        duration: 0,
+        muted: false,
+        volume: 0.85,
+        startFrame: 1
+      },
+      tutorialStep: 0
+    };
+
+    /**
+     * ============================================================================
+     * ACCOUNT AUTHENTICATION & HOSTING-READY SESSION GATE
+     * ============================================================================
+     */
+    const USERS_STORAGE_KEY = 'animforge_accounts_v1';
+    const SESSION_STORAGE_KEY = 'animforge_active_session_v1';
+
+    // Optional Firebase Auth hook if you add firebaseConfig when self-hosting
+    const HOSTING_FIREBASE_CONFIG = window.ANIMFORGE_FIREBASE_CONFIG || null;
+
+    function getStoredAccounts() {
+      try {
+        return JSON.parse(localStorage.getItem(USERS_STORAGE_KEY) || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function saveStoredAccounts(accounts) {
+      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(accounts));
+    }
+
+    async function hashPassword(password) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(password + '_animforge_salt');
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function switchAuthTab(mode) {
+      state.authMode = mode;
+      const isSignup = mode === 'signup';
+      const tabSignup = document.getElementById('gate-tab-signup');
+      const tabSignin = document.getElementById('gate-tab-signin');
+      const nameGroup = document.getElementById('auth-name-group');
+      const title = document.getElementById('auth-form-title');
+      const subtitle = document.getElementById('auth-form-subtitle');
+      const submitBtn = document.getElementById('auth-submit-btn');
+      const errBox = document.getElementById('auth-error-box');
+
+      errBox.classList.add('hidden');
+      if (isSignup) {
+        tabSignup.className = 'py-2 rounded-lg bg-indigo-600 text-white shadow transition';
+        tabSignin.className = 'py-2 rounded-lg text-slate-400 hover:text-white transition';
+        nameGroup.classList.remove('hidden');
+        title.textContent = 'Create your Studio Account';
+        subtitle.textContent = 'Sign up to unlock the full 2D animation editor & save your workspace.';
+        submitBtn.textContent = 'Create Account & Enter Studio';
+      } else {
+        tabSignin.className = 'py-2 rounded-lg bg-indigo-600 text-white shadow transition';
+        tabSignup.className = 'py-2 rounded-lg text-slate-400 hover:text-white transition';
+        nameGroup.classList.add('hidden');
+        title.textContent = 'Welcome back to AnimForge';
+        subtitle.textContent = 'Sign in with your account to access the animation studio.';
+        submitBtn.textContent = 'Sign In & Open Studio';
+      }
+    }
+
+    function openAuthModal(mode) {
+      switchAuthTab(mode);
+      document.getElementById('auth-email').focus();
+    }
+
+    function showAuthError(msg) {
+      const errBox = document.getElementById('auth-error-box');
+      errBox.textContent = msg;
+      errBox.classList.remove('hidden');
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim().toLowerCase();
+      const password = document.getElementById('auth-password').value;
+      const nameInput = document.getElementById('auth-name').value.trim();
+
+      if (!email || password.length < 6) {
+        showAuthError('Please enter a valid email and a password of at least 6 characters.');
+        return;
+      }
+
+      if (window.AnimForgeAuth) {
+        try {
+          const fbUser = state.authMode === 'signup'
+            ? await window.AnimForgeAuth.signUp(email, password, nameInput)
+            : await window.AnimForgeAuth.signIn(email, password);
+          const displayName = fbUser.displayName || nameInput || email.split('@')[0];
+          completeSignIn({ uid: fbUser.uid, email: fbUser.email, name: displayName });
+          showToast(state.authMode === 'signup' ? `Account created! Welcome, ${displayName}` : `Welcome back, ${displayName}!`);
+          return;
+        } catch (err) {
+          showAuthError(err.message || 'Authentication failed.');
+          return;
+        }
+      }
+
+      const accounts = getStoredAccounts();
+      const pwHash = await hashPassword(password);
+
+      if (state.authMode === 'signup') {
+        if (accounts[email]) {
+          showAuthError('An account with this email already exists. Please sign in instead.');
+          return;
+        }
+        const displayName = nameInput || email.split('@')[0];
+        const userRecord = {
+          uid: 'usr_' + crypto.randomUUID().slice(0, 8),
+          email,
+          name: displayName,
+          pwHash,
+          createdAt: Date.now()
+        };
+        accounts[email] = userRecord;
+        saveStoredAccounts(accounts);
+        completeSignIn({ uid: userRecord.uid, email: userRecord.email, name: userRecord.name });
+        showToast(`Account created! Welcome, ${displayName}`);
+      } else {
+        const existing = accounts[email];
+        if (!existing || existing.pwHash !== pwHash) {
+          showAuthError('Invalid email or password. Please check your credentials or create an account.');
+          return;
+        }
+        completeSignIn({ uid: existing.uid, email: existing.email, name: existing.name });
+        showToast(`Welcome back, ${existing.name}!`);
+      }
+    }
+
+    async function handleGoogleSignIn() {
+      const errBox = document.getElementById('auth-error-box');
+      errBox.classList.add('hidden');
+
+      if (!window.AnimForgeAuth || !window.AnimForgeAuth.signInWithGoogle) {
+        showAuthError('Google Sign-In is still initializing. Please wait a second and try again.');
+        return;
+      }
+
+      const btn = document.getElementById('google-signin-btn');
+      if (btn) btn.disabled = true;
+
+      try {
+        const fbUser = await window.AnimForgeAuth.signInWithGoogle();
+        const displayName = fbUser.displayName || (fbUser.email ? fbUser.email.split('@')[0] : 'Creator');
+        completeSignIn({ uid: fbUser.uid, email: fbUser.email || '', name: displayName });
+        showToast(`Signed in with Google as ${displayName}`);
+      } catch (err) {
+        if (err && err.code !== 'auth/popup-closed-by-user') {
+          showAuthError(err.message || 'Google Sign-In failed.');
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function signOutUser() {
+      if (state.isPlaying) togglePlay();
+      stopAudioPlayback();
+      closeTutorial();
+      closeExportModal();
+      if (window.AnimForgeAuth) {
+        try { await window.AnimForgeAuth.signOut(); } catch {}
+      }
+      state.currentUser = null;
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+      document.getElementById('auth-password').value = '';
+      switchAuthTab('signin');
+      document.getElementById('landing-gate').classList.remove('hidden');
+      showToast('Signed out of AnimForge Studio');
+    }
+
+    function restoreUserSession() {
+      if (window.AnimForgeAuth) {
+        window.AnimForgeAuth.onChange((fbUser) => {
+          if (fbUser && !state.currentUser) {
+            completeSignIn({
+              uid: fbUser.uid,
+              email: fbUser.email,
+              name: fbUser.displayName || fbUser.email.split('@')[0],
+            });
+          } else if (!fbUser && state.currentUser) {
+            state.currentUser = null;
+            localStorage.removeItem(SESSION_STORAGE_KEY);
+            document.getElementById('landing-gate').classList.remove('hidden');
+          }
+        });
+      }
+      try {
+        const saved = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) || 'null');
+        if (saved && saved.email && saved.uid) {
+          completeSignIn(saved);
+          return true;
+        }
+      } catch {}
+      return false;
+    }
+
+    function buildSerializableProject() {
+      return {
+        fps: state.fps,
+        totalFrames: TOTAL_FRAMES,
+        stageBg: state.stageBg,
+        layers: state.layers.map(l => {
+          if (l.type === 'motion') return l;
+          const celData = {};
+          Object.entries(l.cels).forEach(([f, obj]) => {
+            if (obj.hasInk) celData[f] = obj.canvas.toDataURL('image/png');
+          });
+          return { id: l.id, name: l.name, type: 'cel', visible: l.visible, cels: celData };
+        }),
+      };
+    }
+
+    async function saveProjectToCloud(projectId = 'default-project') {
+      if (!state.currentUser) return showToast('Sign in first');
+      if (!window.AnimForgeDB) return showToast('Firestore is still loading');
+      const payload = buildSerializableProject();
+      const approxBytes = new Blob([JSON.stringify(payload)]).size;
+      if (approxBytes > 900_000) {
+        return showToast('Project is near Firestore 1 MiB limit — export JSON instead');
+      }
+      await window.AnimForgeDB.saveProject(projectId, state.currentUser.uid, payload);
+      showToast('Saved project to Firestore!');
+    }
+
+    // Responsive 16:9 Stage Fitting
+    function fitStageCanvas() {
+      const container = document.getElementById('stage-container');
+      const wrapper = document.getElementById('canvas-wrapper');
+      const pad = 44;
+      const availW = container.clientWidth - pad;
+      const availH = container.clientHeight - pad;
+      const ratio = 16 / 9;
+
+      let w = availW;
+      let h = w / ratio;
+      if (h > availH) {
+        h = availH;
+        w = h * ratio;
+      }
+      wrapper.style.width = Math.max(280, Math.floor(w)) + 'px';
+      wrapper.style.height = Math.max(158, Math.floor(h)) + 'px';
+    }
+
+    window.addEventListener('resize', fitStageCanvas);
+
+    // Boot Studio on Load
+    window.onload = () => {
+      initDemoProject();
+      fitStageCanvas();
+      renderLayers();
+      renderInspector();
+      renderTimeline();
+      renderStage();
+
+      // Require account sign-in before revealing the editor workspace
+      if (!restoreUserSession()) {
+        document.getElementById('landing-gate').classList.remove('hidden');
+      }
+    };
+  </script>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-analytics.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      updateProfile,
+      signOut,
+      GoogleAuthProvider,
+      signInWithPopup,
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      collection,
+      query,
+      where,
+      getDocs,
+      deleteDoc,
+      serverTimestamp,
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDGVJBR74bTmthnAdTnC1eliD9YJy2jrBw",
+      authDomain: "animforgestudio.firebaseapp.com",
+      projectId: "animforgestudio",
+      storageBucket: "animforgestudio.firebasestorage.app",
+      messagingSenderId: "964640103666",
+      appId: "1:964640103666:web:98c8add10048467a91846b",
+      measurementId: "G-LML5LWJ178",
+    };
+
+    const app = initializeApp(firebaseConfig);
+    try { getAnalytics(app); } catch {}
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    window.AnimForgeAuth = {
+      async signUp(email, password, displayName) {
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        if (displayName) {
+          await updateProfile(cred.user, { displayName });
+        }
+        await setDoc(
+          doc(db, "users", cred.user.uid),
+          {
+            email: cred.user.email,
+            name: displayName || email.split("@")[0],
+            createdAt: serverTimestamp(),
+          },
+          { merge: true }
+        );
+        return cred.user;
+      },
+      async signIn(email, password) {
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        return cred.user;
+      },
+      async signInWithGoogle() {
+        const provider = new GoogleAuthProvider();
+        const cred = await signInWithPopup(auth, provider);
+        await setDoc(
+          doc(db, "users", cred.user.uid),
+          {
+            email: cred.user.email,
+            name: cred.user.displayName || (cred.user.email ? cred.user.email.split("@")[0] : "Creator"),
+            provider: "google",
+            updatedAt: serverTimestamp(),
+          },
+          { merge: true }
+        );
+        return cred.user;
+      },
+      signOut: () => signOut(auth),
+      onChange: (cb) => onAuthStateChanged(auth, cb),
+      currentUser: () => auth.currentUser,
+    };
+
+    window.AnimForgeDB = {
+      saveProject: (projectId, ownerId, payload) =>
+        setDoc(
+          doc(db, "projects", projectId),
+          { ownerId, ...payload, updatedAt: serverTimestamp() },
+          { merge: true }
+        ),
+      loadProject: async (projectId) => {
+        const snap = await getDoc(doc(db, "projects", projectId));
+        return snap.exists() ? { id: snap.id, ...snap.data() } : null;
+      },
+      listUserProjects: async (ownerId) => {
+        const snap = await getDocs(
+          query(collection(db, "projects"), where("ownerId", "==", ownerId))
+        );
+        return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      },
+      deleteProject: (projectId) => deleteDoc(doc(db, "projects", projectId)),
+    };
+
+    window.dispatchEvent(new CustomEvent("animforge:firebase-ready"));
+  </script>
+</body>
+</html>
