@@ -117,6 +117,15 @@
       transition: opacity 0.2s ease, transform 0.2s ease;
     }
 
+    #toolbar-tools {
+      transition: transform 0.18s ease, padding 0.18s ease, opacity 0.18s ease;
+      transform-origin: center center;
+    }
+    #toolbar-tools:hover {
+      transform: scale(0.9);
+      padding: 2px 6px;
+      opacity: 0.96;
+    }
     .ctx-label {
       padding: 4px 10px;
       font-size: 10px;
@@ -278,93 +287,61 @@
       </div>
     </div>
 
-    <div id="toolbar-tools" class="flex items-center gap-1.5 bg-[#0d0f13] p-1 rounded-xl border border-[#232833] overflow-x-auto shrink-0 max-w-[46vw]">
+    <div id="toolbar-tools" class="flex items-center gap-1 bg-[#0d0f13] p-1 rounded-xl border border-[#232833] overflow-x-auto shrink-0 whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       <button id="tool-select" onclick="setTool('select')" title="Select & Transform Motion Layer (V)"
-        class="tool-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition bg-indigo-600 text-white shadow">
-        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5" />
-        </svg>
-        <span class="hidden md:inline">Select</span>
+        class="tool-btn shrink-0 whitespace-nowrap flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium transition bg-indigo-600 text-white shadow">
+        <span>↖</span><span class="hidden xl:inline">Select</span>
       </button>
-
       <button id="tool-brush" onclick="setTool('brush')" title="Frame-by-Frame Brush (B)"
-        class="tool-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-[#1c2029] transition">
-        <svg class="w-3.5 h-3.5 text-pink-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-        </svg>
-        <span class="hidden md:inline">Brush</span>
+        class="tool-btn shrink-0 whitespace-nowrap flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:bg-[#1c2029] transition">
+        <span class="text-pink-400">✎</span><span class="hidden xl:inline">Brush</span>
       </button>
-
       <button id="tool-eraser" onclick="setTool('eraser')" title="Cel Eraser (E)"
-        class="tool-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-[#1c2029] transition">
-        <svg class="w-3.5 h-3.5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-        </svg>
-        <span class="hidden md:inline">Eraser</span>
+        class="tool-btn shrink-0 whitespace-nowrap flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:bg-[#1c2029] transition">
+        <span class="text-amber-400">⌫</span><span class="hidden xl:inline">Eraser</span>
       </button>
-
       <button id="tool-line" onclick="setTool('line')" title="Cel Line Shape (L)"
-        class="tool-btn flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-[#1c2029] transition">
-        <span class="text-sky-400 font-mono-code text-xs">／</span>
-        <span class="hidden xl:inline">Line</span>
+        class="tool-btn shrink-0 whitespace-nowrap flex items-center gap-1 px-1.5 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:bg-[#1c2029] transition">
+        <span class="text-sky-400 font-mono-code">／</span>
       </button>
-
       <button id="tool-rect" onclick="setTool('rect')" title="Cel Rectangle Shape (R)"
-        class="tool-btn flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-[#1c2029] transition">
-        <span class="w-3 h-3 rounded-xs border border-indigo-400 inline-block"></span>
-        <span class="hidden xl:inline">Rect</span>
+        class="tool-btn shrink-0 whitespace-nowrap flex items-center gap-1 px-1.5 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:bg-[#1c2029] transition">
+        <span class="w-2.5 h-2.5 rounded-xs border border-indigo-400 inline-block"></span>
       </button>
-
       <button id="tool-ellipse" onclick="setTool('ellipse')" title="Cel Ellipse Shape"
-        class="tool-btn flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-[#1c2029] transition">
-        <span class="w-3 h-3 rounded-full border border-emerald-400 inline-block"></span>
-        <span class="hidden xl:inline">Ellipse</span>
+        class="tool-btn shrink-0 whitespace-nowrap flex items-center gap-1 px-1.5 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:bg-[#1c2029] transition">
+        <span class="w-2.5 h-2.5 rounded-full border border-emerald-400 inline-block"></span>
+      </button>
+      <button id="tool-text" onclick="setTool('text')" title="Cel Text Box (A)"
+        class="tool-btn shrink-0 whitespace-nowrap flex items-center gap-1 px-1.5 py-1 rounded-lg text-[11px] font-serif font-bold text-amber-200 hover:bg-[#1c2029] transition">
+        <span>A</span>
+      </button>
+      <button id="tool-stretch" onclick="setTool('stretch')" title="Stretch Box"
+        class="tool-btn shrink-0 whitespace-nowrap flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:bg-[#1c2029] transition">
+        <span class="text-amber-300">⤢</span><span class="hidden 2xl:inline">Stretch</span>
       </button>
 
-      <button id="tool-text" onclick="setTool('text')" title="Cel Text Box (MS Paint A)"
-        class="tool-btn flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-[#1c2029] transition">
-        <span class="font-serif font-bold text-amber-200 text-xs">A</span>
-        <span class="hidden xl:inline">Text</span>
-      </button>
-
-      <button id="tool-stretch" onclick="setTool('stretch')" title="Stretch Box (Move + 4 Corner Handles)"
-        class="tool-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-[#1c2029] transition">
-        <span class="text-amber-300 text-xs">⤢</span>
-        <span class="hidden md:inline">Stretch</span>
-      </button>
-
-      <div class="h-5 w-[1px] bg-[#252a35] mx-0.5"></div>
+      <div class="h-4 w-[1px] bg-[#252a35] mx-0.5 shrink-0"></div>
 
       <button onclick="addMotionLayer('rect')" title="Add Motion Rectangle"
-        class="flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-[#1c2029] hover:text-white transition">
-        <span class="w-3 h-3 rounded-sm border-2 border-indigo-400 inline-block"></span>
-        <span class="hidden lg:inline">+ Rect</span>
+        class="shrink-0 whitespace-nowrap flex items-center gap-1 px-1.5 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:bg-[#1c2029] hover:text-white transition">
+        <span class="w-2.5 h-2.5 rounded-xs border border-indigo-400 inline-block"></span><span>+</span>
       </button>
-
       <button onclick="addMotionLayer('circle')" title="Add Motion Circle"
-        class="flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-[#1c2029] hover:text-white transition">
-        <span class="w-3 h-3 rounded-full border-2 border-emerald-400 inline-block"></span>
-        <span class="hidden lg:inline">+ Circle</span>
+        class="shrink-0 whitespace-nowrap flex items-center gap-1 px-1.5 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:bg-[#1c2029] hover:text-white transition">
+        <span class="w-2.5 h-2.5 rounded-full border border-emerald-400 inline-block"></span><span>+</span>
       </button>
-
       <button onclick="addMotionLayer('text')" title="Add Motion Text"
-        class="flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-[#1c2029] hover:text-white transition">
-        <span class="font-bold text-sky-400 text-xs">T</span>
-        <span class="hidden lg:inline">+ Text</span>
+        class="shrink-0 whitespace-nowrap flex items-center gap-1 px-1.5 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:bg-[#1c2029] hover:text-white transition">
+        <span class="font-bold text-sky-400">T+</span>
       </button>
-
-      <button onclick="addCelLayer()" title="Add Frame-by-Frame Cel Drawing Layer"
-        class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-pink-500/15 text-pink-300 border border-pink-500/30 hover:bg-pink-500/25 transition">
-        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
-        </svg>
-        <span class="hidden sm:inline">+ Cel Layer</span>
+      <button onclick="addCelLayer()" title="Add Cel Layer"
+        class="shrink-0 whitespace-nowrap flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium bg-pink-500/15 text-pink-300 border border-pink-500/30 hover:bg-pink-500/25 transition">
+        <span>✎</span><span class="hidden xl:inline">+Cel</span>
       </button>
-
-      <button onclick="triggerAudioUpload()" title="Upload Audio Track (.mp3, .wav, .ogg, .m4a)"
-        class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition">
-        <span>♪</span>
-        <span class="hidden sm:inline">+ Audio</span>
+      <button onclick="triggerAudioUpload()" title="Upload Audio Track"
+        class="shrink-0 whitespace-nowrap flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition">
+        <span>♪</span><span class="hidden xl:inline">+Audio</span>
       </button>
       <input id="audio-file-input" type="file" accept=".mp3,.wav,.ogg,.m4a,audio/*" class="hidden" onchange="handleAudioFileSelected(event)" />
     </div>
@@ -1094,9 +1071,9 @@
         const btn = document.getElementById('tool-' + t);
         if (!btn) return;
         if (t === tool) {
-          btn.className = 'tool-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition bg-indigo-600 text-white shadow';
+          btn.className = 'tool-btn shrink-0 whitespace-nowrap flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium transition bg-indigo-600 text-white shadow';
         } else {
-          btn.className = 'tool-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-[#1c2029] transition';
+          btn.className = 'tool-btn shrink-0 whitespace-nowrap flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:bg-[#1c2029] transition';
         }
       });
 
