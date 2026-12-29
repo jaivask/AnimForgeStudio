@@ -261,7 +261,7 @@
           <span class="font-bold text-sm tracking-tight text-white">AnimForge</span>
           <span class="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Studio</span>
         </div>
-        <p id="active-project-label" class="text-[10px] text-slate-400 hidden sm:block truncate max-w-[160px]">Untitled Project</p>
+        <button id="active-project-label" onclick="renameActiveProject()" title="Click to rename project" class="text-[10px] text-slate-400 hover:text-indigo-300 hidden sm:block truncate max-w-[160px] text-left underline decoration-dotted underline-offset-2 transition">Untitled Project</button>
       </div>
     </div>
 
@@ -2677,6 +2677,28 @@
     function updateActiveProjectLabel() {
       const el = document.getElementById('active-project-label');
       if (el) el.textContent = state.currentProjectTitle || 'Untitled Project';
+    }
+
+    async function renameActiveProject() {
+      const current = state.currentProjectTitle || 'Untitled Project';
+      const nextTitle = prompt('Rename project:', current);
+      if (!nextTitle || !nextTitle.trim()) return;
+      const trimmed = nextTitle.trim();
+      state.currentProjectTitle = trimmed;
+      updateActiveProjectLabel();
+
+      if (state.currentUser && window.AnimForgeDB) {
+        const targetId = state.currentProjectId || ('proj_' + uid('doc'));
+        state.currentProjectId = targetId;
+        await window.AnimForgeDB.saveProject(targetId, state.currentUser.uid, { title: trimmed });
+        showToast(`Renamed project to "${trimmed}"`);
+        const modal = document.getElementById('projects-modal');
+        if (modal && !modal.classList.contains('hidden')) {
+          refreshProjectsList();
+        }
+      } else {
+        showToast(`Renamed project to "${trimmed}"`);
+      }
     }
 
     function buildSerializableProject() {
