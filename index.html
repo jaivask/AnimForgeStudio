@@ -603,7 +603,7 @@
         <button onclick="duplicatePrevCel()" class="hidden md:flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#1d222c] hover:bg-[#272e3b] text-[11px] font-medium text-pink-300 border border-[#2e3545] transition">
           <span>❐ Dup Cel</span>
         </button>
-        <button onclick="addFrameAt(state.currentFrame)" title="Insert a frame at playhead (shifts later cels & keyframes)"
+        <button onclick="addFrameAt(state.currentFrame + 1)" title="Add a frame right after the current frame"
           class="flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-[11px] font-medium text-emerald-300 border border-emerald-500/35 transition">
           <span>+ Frame</span>
         </button>
@@ -864,7 +864,7 @@
       showToast(`Added ${n} frames (Total: ${getTotalFrames()})`);
     }
 
-    function addFrameAt(frame = state.currentFrame) {
+    function addFrameAt(frame = state.currentFrame + 1) {
       const at = Math.max(1, Math.min(getTotalFrames() + 1, Math.round(frame)));
       const nextTotal = getTotalFrames() + 1;
 
@@ -896,7 +896,7 @@
       renderInspector();
       syncCelStretchToCurrentFrame();
       renderStage();
-      showToast(`Inserted frame at F${at} (Total: ${nextTotal})`);
+      showToast(`Added frame at F${at} (Total: ${nextTotal})`);
     }
 
     function removeFrameAt(frame = state.currentFrame) {
