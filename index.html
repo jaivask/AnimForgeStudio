@@ -2104,7 +2104,8 @@
       ruler.innerHTML = rulerHtml;
 
       let labelsHtml = `
-        <div class="h-8 border-b border-[#1e232d] px-3 flex items-center justify-between text-[11px] bg-[#11171a] text-emerald-300">
+        <div id="audio-track-header" oncontextmenu="openAudioTrackContextMenu(event)"
+          class="h-8 border-b border-[#1e232d] px-3 flex items-center justify-between text-[11px] bg-[#11171a] text-emerald-300 cursor-context-menu">
           <span class="truncate">♪ ${state.audio.name || 'Audio Track'}</span>
           ${state.audio.buffer ? `<button onclick="toggleAudioMute()" class="text-[10px] px-1.5 rounded bg-emerald-500/15">${state.audio.muted ? 'Muted' : 'On'}</button>` : ''}
         </div>
@@ -2261,6 +2262,33 @@
       state.audio.muted = !state.audio.muted;
       if (state.audio.muted) stopAudioPlayback();
       renderTimeline();
+    }
+
+    function setAudioVolume(val) {
+      const v = Math.max(0, Math.min(1, Number(val)));
+      state.audio.volume = v;
+      if (v > 0 && state.audio.muted) state.audio.muted = false;
+      if (state.isPlaying && state.audio.buffer && !state.audio.muted) {
+        startAudioPlaybackFromFrame(state.currentFrame);
+      }
+      showToast(`Audio volume: ${Math.round(v * 100)}%`);
+    }
+
+    function deleteAudioTrack() {
+      stopAudioPlayback();
+      state.audio = {
+        buffer: null,
+        name: '',
+        peaks: [],
+        duration: 0,
+        muted: false,
+        volume: 0.85,
+        startFrame: 1
+      };
+      const fileInput = document.getElementById('audio-file-input');
+      if (fileInput) fileInput.value = '';
+      renderTimeline();
+      showToast('Audio track deleted');
     }
 
     function togglePlay() {
@@ -2495,6 +2523,7 @@
       ctxMenuEl.innerHTML = items.map(item => {
         if (item.type === 'sep') return '<div class="ctx-sep"></div>';
         if (item.type === 'label') return `<div class="ctx-label">${item.text}</div>`;
+        if (item.type === 'html') return item.html;
         const disabledAttr = item.disabled ? 'disabled' : '';
         const kbd = item.shortcut ? `<span class="font-mono-code text-[10px] text-slate-400">${item.shortcut}</span>` : '';
         return `<button class="ctx-item" data-ctx-action="${item.id}" ${disabledAttr}>
@@ -2642,6 +2671,32 @@
         { id: 'del', icon: '✕', label: 'Delete Layer', disabled: state.layers.length <= 1, action: deleteSelectedLayer }
       ]);
     });
+
+    function openAudioTrackContextMenu(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const hasAudio = !!state.audio.buffer;
+      const volPct = Math.round((state.audio.volume ?? 0.85) * 100);
+      showContextMenu(e.clientX, e.clientY, [
+        { type: 'label', text: `Audio Track · ${state.audio.name || 'None'}` },
+        {
+          type: 'html',
+          html: `<div class="px-2.5 py-2 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] text-slate-300">
+              <span>🔊 Volume</span>
+              <span id="ctx-audio-vol-label" class="font-mono-code text-[10px] text-emerald-300">${volPct}%</span>
+            </div>
+            <input type="range" min="0" max="100" value="${volPct}" ${hasAudio ? '' : 'disabled'}
+              oninput="document.getElementById('ctx-audio-vol-label').textContent = this.value + '%'; setAudioVolume(this.value / 100);"
+              class="w-full" />
+          </div>`
+        },
+        { id: 'audio-mute', icon: state.audio.muted ? '🔊' : '🔇', label: state.audio.muted ? 'Unmute Track' : 'Mute Track', disabled: !hasAudio, action: toggleAudioMute },
+        { id: 'audio-upload', icon: '♪', label: hasAudio ? 'Replace Audio Track' : 'Upload Audio Track', action: triggerAudioUpload },
+        { type: 'sep' },
+        { id: 'audio-delete', icon: '🗑', label: 'Delete Music', disabled: !hasAudio, action: deleteAudioTrack }
+      ]);
+    }
 
     document.getElementById('timeline-scroll-area')?.addEventListener('contextmenu', (e) => {
       e.preventDefault();
@@ -3068,6 +3123,7 @@
       state.layers = loadedLayers.length ? loadedLayers : [];
       if (state.layers.length === 0) initDemoProject(true);
       state.selectedLayerId = state.layers[0]?.id || null;
+      deleteAudioTrack();
       state.currentFrame = 1;
       state.celHistory = [];
       state.celRedoStack = [];
@@ -3181,6 +3237,7 @@
       state.currentProjectId = newId;
       state.currentProjectTitle = title;
       initDemoProject(true);
+      deleteAudioTrack();
       state.currentFrame = 1;
       state.celHistory = [];
       state.celRedoStack = [];
