@@ -390,7 +390,7 @@
     </div>
 
     <div class="flex items-center gap-2 shrink-0">
-      <div id="brush-controls" class="hidden 2xl:flex items-center gap-2 bg-[#1b1f27] px-2.5 py-1 rounded-lg border border-[#2a303c] shrink-0 relative">
+      <div id="brush-controls" class="hidden md:flex items-center gap-2 bg-[#1b1f27] px-2.5 py-1 rounded-lg border border-[#2a303c] shrink-0 relative">
         <button id="color-wheel-toggle" onclick="toggleColorWheelPopover()" title="Procreate-style Color Wheel"
           class="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#232936] hover:bg-[#2d3546] border border-[#364054] text-[11px] font-medium text-slate-100 transition">
           <span id="color-wheel-chip" class="w-3.5 h-3.5 rounded-full border border-white/50 shadow-inner" style="background:#38bdf8;"></span>
@@ -2479,7 +2479,16 @@
 
       const stream = canvas.captureStream(state.fps);
       const chunks = [];
-      const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+      let recorder;
+      try {
+        recorder = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+          ? new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp9' })
+          : MediaRecorder.isTypeSupported('video/webm')
+            ? new MediaRecorder(stream, { mimeType: 'video/webm' })
+            : new MediaRecorder(stream);
+      } catch {
+        recorder = new MediaRecorder(stream);
+      }
       recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
       recorder.onstop = () => {
         const blob = new Blob(chunks, { type: 'video/webm' });
@@ -2539,8 +2548,13 @@
       ctxMenuEl.style.left = Math.max(10, clampedX) + 'px';
       ctxMenuEl.style.top = Math.max(10, clampedY) + 'px';
 
-      ctxMenuEl.querySelectorAll('[data-ctx-action]').forEach((btn, idx) => {
-        const entry = items.filter(i => i.type !== 'sep' && i.type !== 'label')[idx];
+      const actionMap = new Map(
+        items
+          .filter(i => i.id && i.type !== 'sep' && i.type !== 'label' && i.type !== 'html')
+          .map(i => [i.id, i])
+      );
+      ctxMenuEl.querySelectorAll('[data-ctx-action]').forEach((btn) => {
+        const entry = actionMap.get(btn.dataset.ctxAction);
         if (!entry || entry.disabled) return;
         btn.addEventListener('click', () => {
           hideContextMenu();
@@ -3165,9 +3179,14 @@
       if (approxBytes > 900_000) {
         return showToast('Project is near Firestore 1 MiB limit — export JSON instead');
       }
-      await window.AnimForgeDB.saveProject(targetId, state.currentUser.uid, payload);
-      updateActiveProjectLabel();
-      showToast(`Saved "${state.currentProjectTitle}" to Firestore!`);
+      try {
+        await window.AnimForgeDB.saveProject(targetId, state.currentUser.uid, payload);
+        updateActiveProjectLabel();
+        showToast(`Saved "${state.currentProjectTitle}" to Firestore!`);
+      } catch (err) {
+        console.error('Firestore save failed:', err);
+        showToast(`Save failed: ${err.message || 'check Firestore rules'}`);
+      }
     }
 
     function openProjectsModal() {
