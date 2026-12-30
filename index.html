@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='55%25' stop-color='%23a855f7'/%3E%3Cstop offset='100%25' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpolygon points='26,20 46,32 26,44' fill='%23fff'/%3E%3C/svg%3E" />
-  <title>AnimForge Studio — Keyframe & Frame-by-Frame 2D Animation</title>
+  <title>AnimForge Studio v3 — Keyframe & Frame-by-Frame 2D Animation</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
@@ -324,7 +324,7 @@
       <div>
         <div class="flex items-center gap-1.5">
           <span class="font-bold text-sm tracking-tight text-white">AnimForge</span>
-          <span class="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Studio</span>
+          <span class="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">v3</span>
         </div>
         <button id="active-project-label" onclick="renameActiveProject()" title="Click to rename project" class="text-[10px] text-slate-400 hover:text-indigo-300 hidden sm:block truncate max-w-[160px] text-left underline decoration-dotted underline-offset-2 transition">Untitled Project</button>
       </div>
@@ -570,11 +570,18 @@
       </div>
 
       <div class="hidden sm:flex items-center gap-3">
-        <div class="font-mono-code text-xs bg-[#0d0f14] px-2.5 py-1 rounded-lg border border-[#232833] text-slate-200">
-          Frame <span id="timeline-frame-display" class="text-indigo-400 font-bold">01</span> / 48
-          <span class="text-slate-600 mx-1">|</span>
+        <div class="font-mono-code text-xs bg-[#0d0f14] px-2.5 py-1 rounded-lg border border-[#232833] text-slate-200 flex items-center gap-1">
+          <span>Frame</span>
+          <span id="timeline-frame-display" class="text-indigo-400 font-bold">01</span>
+          <span class="text-slate-500">/</span>
+          <input id="timeline-total-input" type="number" min="1" step="1" value="48"
+            title="Click to type total frames (Enter to apply, Esc to cancel)"
+            aria-label="Total frames"
+            class="w-12 bg-transparent text-slate-200 font-mono-code text-xs text-center rounded px-0.5 outline-none border border-transparent hover:border-[#2e3648] focus:bg-[#161b24] focus:border-indigo-500 focus:text-white [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
+          <span class="text-slate-600 mx-0.5">|</span>
           <span id="timeline-time-display" class="text-slate-400">0.04s</span>
         </div>
+        <span id="frame-key-buffer" class="hidden font-mono-code text-[11px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-500/40"></span>
 
         <label class="flex items-center gap-1.5 text-[11px] text-slate-400">
           <span>FPS</span>
@@ -651,6 +658,7 @@
           <span><kbd class="px-1.5 py-0.5 rounded bg-[#1e2430] text-slate-200 font-mono-code">1–8</kbd> Colors</span>
           <span><kbd class="px-1.5 py-0.5 rounded bg-[#1e2430] text-slate-200 font-mono-code">O</kbd> Onion</span>
           <span><kbd class="px-1.5 py-0.5 rounded bg-[#1e2430] text-slate-200 font-mono-code">D</kbd> Dup Cel</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-[#1e2430] text-slate-200 font-mono-code">F+0-9</kbd> Frames</span>
           <span><kbd class="px-1.5 py-0.5 rounded bg-[#1e2430] text-slate-200 font-mono-code">Del</kbd> Clear Cel</span>
           <span><kbd class="px-1.5 py-0.5 rounded bg-[#1e2430] text-slate-200 font-mono-code">Ctrl+Z/Y</kbd> Undo/Redo</span>
           <span><kbd class="px-1.5 py-0.5 rounded bg-[#1e2430] text-slate-200 font-mono-code">← / →</kbd> Frame</span>
@@ -802,7 +810,7 @@
       lastDrawPoint: null,
       shapeStartPoint: null,
       shapeCurrentPoint: null,
-      celStretch: null, // { layerId, frame, x, y, w, h, baseCanvas, hasInk, activeHandle: 'move'|'nw'|'ne'|'sw'|'se'|null, startPt, startBox }
+      celStretch: null,
       scrubbing: false,
       celHistory: [],
       celRedoStack: [],
@@ -826,18 +834,38 @@
       return Math.max(1, Number(state.totalFrames || totalFrames || 48));
     }
 
-    function setTotalFrames(n, { shiftCels = false } = {}) {
-      const next = Math.max(1, Math.min(600, Math.round(Number(n) || 48)));
+    function syncTotalInputWidth() {
+      const el = document.getElementById('timeline-total-input');
+      if (!el) return;
+      const len = Math.max(2, String(el.value || '').length);
+      el.style.width = `${len + 1.5}ch`;
+    }
+
+    function setTotalFrames(n) {
+      const parsed = Number(n);
+      if (!Number.isFinite(parsed)) return;
+      const next = Math.max(1, Math.floor(parsed));
       state.totalFrames = next;
       totalFrames = next;
       if (state.currentFrame > next) state.currentFrame = next;
+      const totalInput = document.getElementById('timeline-total-input');
+      if (totalInput && document.activeElement !== totalInput) {
+        totalInput.value = String(next);
+      }
+      syncTotalInputWidth();
       renderTimeline();
       renderInspector();
       renderStage();
     }
 
+    function addFrames(count = 24) {
+      const n = Math.max(1, Math.floor(Number(count) || 0));
+      setTotalFrames(getTotalFrames() + n);
+      showToast(`Added ${n} frames (Total: ${getTotalFrames()})`);
+    }
+
     function addFrameAt(frame = state.currentFrame) {
-      const at = Math.max(1, Math.min(getTotalFrames() + 1, Math.round(frame) + 1));
+      const at = Math.max(1, Math.min(getTotalFrames() + 1, Math.round(frame)));
       const nextTotal = getTotalFrames() + 1;
 
       state.layers.forEach((layer) => {
@@ -868,7 +896,7 @@
       renderInspector();
       syncCelStretchToCurrentFrame();
       renderStage();
-      showToast(`Inserted frame after F${at - 1} → now on F${at} (Total: ${nextTotal})`);
+      showToast(`Inserted frame at F${at} (Total: ${nextTotal})`);
     }
 
     function removeFrameAt(frame = state.currentFrame) {
@@ -959,7 +987,6 @@
       return state.layers.find(l => l.id === state.selectedLayerId) || null;
     }
 
-    // ==================== INTERPOLATION & KEYFRAMES ====================
     function lerp(a, b, t) { return a + (b - a) * t; }
 
     function applyEasing(t, easing) {
@@ -1038,7 +1065,6 @@
       renderStage();
     }
 
-    // ==================== DEMO PROJECT INITIALIZATION ====================
     function initDemoProject(force = false) {
       if (!force && state.layers.length > 0) return;
 
@@ -1049,7 +1075,6 @@
         visible: true,
         cels: {}
       };
-      // Draw a subtle animated burst on frames 12, 13, 14
       [12, 13, 14].forEach((f, idx) => {
         const c = createBlankCelCanvas();
         const cctx = c.getContext('2d');
@@ -1105,7 +1130,6 @@
       state.selectedLayerId = orbLayer.id;
     }
 
-    // ==================== LAYER MANAGEMENT ====================
     function addMotionLayer(shape = 'rect') {
       const names = { rect: 'Motion Box', circle: 'Motion Orb', text: 'Motion Title' };
       const colors = { rect: '#818cf8', circle: '#34d399', text: '#f8fafc' };
@@ -1231,7 +1255,6 @@
       }).join('');
     }
 
-    // ==================== TOOLS & SETTINGS ====================
     function setTool(tool) {
       state.activeTool = tool;
       ['select', 'brush', 'eraser', 'line', 'rect', 'ellipse', 'text', 'stretch'].forEach(t => {
@@ -1247,7 +1270,6 @@
       const brushControls = document.getElementById('brush-controls');
       const modeText = document.getElementById('stage-mode-text');
       const modeDot = document.getElementById('stage-mode-dot');
-      const isCelDrawTool = ['brush', 'eraser', 'line', 'rect', 'ellipse'].includes(tool);
       if (tool === 'select') {
         state.celStretch = null;
         if (brushControls) brushControls.classList.add('hidden');
@@ -1302,13 +1324,11 @@
       renderStage();
     }
 
-    // ==================== STAGE RENDERING ====================
     function renderStage(targetCtx = ctx, includeSelection = true) {
       targetCtx.save();
       targetCtx.fillStyle = state.stageBg;
       targetCtx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
-      // Render layers bottom-to-top
       for (let i = state.layers.length - 1; i >= 0; i--) {
         const layer = state.layers[i];
         if (!layer.visible) continue;
@@ -1345,7 +1365,6 @@
           }
           targetCtx.restore();
         } else if (layer.type === 'cel') {
-          // Onion skinning when paused & selected
           if (includeSelection && !state.isPlaying && state.onionSkin && layer.id === state.selectedLayerId) {
             const prevCel = layer.cels[state.currentFrame - 1];
             const nextCel = layer.cels[state.currentFrame + 1];
@@ -1484,10 +1503,6 @@
       };
     }
 
-    function getStretchCorners(box) {
-      return getStretchHandles(box);
-    }
-
     function hitTestStretchHandle(box, pt) {
       const handles = getStretchHandles(box);
       const r = 20;
@@ -1522,12 +1537,10 @@
     }
 
     function renderStageOverlays(targetCtx) {
-      // Shape drag preview
       if (state.shapeStartPoint && state.shapeCurrentPoint && ['line', 'rect', 'ellipse'].includes(state.activeTool)) {
         drawCelShape(targetCtx, state.activeTool, state.shapeStartPoint, state.shapeCurrentPoint);
       }
 
-      // Classic MS Paint stretch hitbox (dashed rect + 8 square handles)
       if (state.activeTool === 'stretch' && state.celStretch) {
         const s = state.celStretch;
         targetCtx.save();
@@ -1550,7 +1563,6 @@
       }
     }
 
-    // ==================== CANVAS POINTER INTERACTIONS ====================
     function getCanvasCoords(e) {
       const rect = canvas.getBoundingClientRect();
       return {
@@ -1586,7 +1598,6 @@
       const layer = state.layers.find(l => l.id === entry.layerId);
       if (!layer || layer.type !== 'cel') return;
 
-      // Save current state to redo stack
       const cur = layer.cels[entry.frame];
       const redoSnap = createBlankCelCanvas();
       let redoInk = false;
@@ -1760,7 +1771,6 @@
         }
       }
 
-      // Select & drag motion layer
       for (let i = 0; i < state.layers.length; i++) {
         const l = state.layers[i];
         if (!l.visible || l.type !== 'motion') continue;
@@ -1904,7 +1914,6 @@
       state.scrubbing = false;
     });
 
-    // ==================== INSPECTOR PANEL ====================
     function updateSelectedMotionProp(prop, val) {
       const layer = getSelectedLayer();
       if (!layer || layer.type !== 'motion') return;
@@ -2073,16 +2082,15 @@
       `;
     }
 
-    // ==================== TIMELINE & PLAYBACK ====================
     function renderTimeline() {
       const ruler = document.getElementById('frame-ruler');
       const labelsList = document.getElementById('track-labels-list');
       const rowsContainer = document.getElementById('track-rows-container');
       if (!ruler || !labelsList || !rowsContainer) return;
 
-      // Frame ruler
+      const total = getTotalFrames();
       let rulerHtml = '';
-      for (let f = 1; f <= getTotalFrames(); f++) {
+      for (let f = 1; f <= total; f++) {
         const major = f === 1 || f % 6 === 0;
         rulerHtml += `
           <div onpointerdown="startScrub(${f})" style="width:${FRAME_COL_WIDTH}px"
@@ -2095,7 +2103,6 @@
       }
       ruler.innerHTML = rulerHtml;
 
-      // Left track headers
       let labelsHtml = `
         <div class="h-8 border-b border-[#1e232d] px-3 flex items-center justify-between text-[11px] bg-[#11171a] text-emerald-300">
           <span class="truncate">♪ ${state.audio.name || 'Audio Track'}</span>
@@ -2112,9 +2119,8 @@
       `).join('');
       labelsList.innerHTML = labelsHtml;
 
-      // Right grid rows: Audio row first
       let rowsHtml = `<div class="h-8 border-b border-[#1c212b] flex items-center bg-[#0d1314] relative">`;
-      for (let f = 1; f <= getTotalFrames(); f++) {
+      for (let f = 1; f <= total; f++) {
         const peak = state.audio.peaks[f - 1] || 0;
         const barH = Math.max(2, Math.round(peak * 22));
         rowsHtml += `
@@ -2126,10 +2132,9 @@
       }
       rowsHtml += `</div>`;
 
-      // Layer rows
       rowsHtml += state.layers.map(l => {
         let cells = '';
-        for (let f = 1; f <= getTotalFrames(); f++) {
+        for (let f = 1; f <= total; f++) {
           const hasKf = l.type === 'motion' && l.keyframes.some(k => k.frame === f);
           const hasCel = l.type === 'cel' && !!(l.cels[f]?.hasInk);
           cells += `
@@ -2152,12 +2157,18 @@
       if (ph) ph.style.left = ((state.currentFrame - 1) * FRAME_COL_WIDTH + FRAME_COL_WIDTH / 2) + 'px';
 
       const fd = document.getElementById('timeline-frame-display');
+      const totalInput = document.getElementById('timeline-total-input');
       const td = document.getElementById('timeline-time-display');
       const badge = document.getElementById('inspector-frame-badge');
       const fStr = String(state.currentFrame).padStart(2, '0');
+      const tot = getTotalFrames();
       if (fd) fd.textContent = fStr;
+      if (totalInput && document.activeElement !== totalInput) {
+        totalInput.value = String(tot);
+        syncTotalInputWidth();
+      }
       if (td) td.textContent = (state.currentFrame / state.fps).toFixed(2) + 's';
-      if (badge) badge.textContent = `F ${fStr} / ${getTotalFrames()}`;
+      if (badge) badge.textContent = `F ${fStr} / ${tot}`;
     }
 
     function startScrub(frame) {
@@ -2298,7 +2309,6 @@
       }
     }
 
-    // ==================== AUDIO UPLOAD ====================
     function triggerAudioUpload() {
       document.getElementById('audio-file-input')?.click();
     }
@@ -2333,7 +2343,6 @@
       }
     }
 
-    // ==================== TUTORIAL MODAL ====================
     const TUTORIAL_STEPS = [
       {
         title: '1. Keyframe Motion',
@@ -2398,7 +2407,6 @@
       else closeTutorial();
     }
 
-    // ==================== EXPORT MODAL & ACTIONS ====================
     function openExportModal() {
       const modal = document.getElementById('export-modal');
       if (!modal) return;
@@ -2473,7 +2481,6 @@
       }, 1000 / state.fps);
     }
 
-    // ==================== CONTEXT MENU (RIGHT CLICK) ====================
     const ctxMenuEl = document.getElementById('ctx-menu');
     let copiedKeyframe = null;
 
@@ -2562,7 +2569,6 @@
       showToast('Reset transform');
     }
 
-    // Stage right-click menu
     canvas.addEventListener('contextmenu', (e) => {
       e.preventDefault();
       const pt = getCanvasCoords(e);
@@ -2613,7 +2619,6 @@
       showContextMenu(e.clientX, e.clientY, items);
     });
 
-    // Layer list right-click menu
     document.getElementById('layer-list')?.addEventListener('contextmenu', (e) => {
       const row = e.target.closest('[onclick^="selectLayer"]');
       if (!row) return;
@@ -2638,7 +2643,6 @@
       ]);
     });
 
-    // Timeline right-click menu
     document.getElementById('timeline-scroll-area')?.addEventListener('contextmenu', (e) => {
       e.preventDefault();
       const scrollArea = document.getElementById('timeline-scroll-area');
@@ -2666,16 +2670,84 @@
     document.addEventListener('pointerdown', (e) => {
       if (ctxMenuEl && !ctxMenuEl.contains(e.target)) hideContextMenu();
     });
+
+    // Digit-buffer frame count entry (F + digits + Enter/Esc)
+    let frameKeyBuffer = '';
+    let frameKeyTimer = null;
+
+    function updateFrameBufferHUD() {
+      const hud = document.getElementById('frame-key-buffer');
+      if (!hud) return;
+      if (!frameKeyBuffer) {
+        hud.classList.add('hidden');
+        hud.textContent = '';
+        return;
+      }
+      hud.textContent = `Set frames: ${frameKeyBuffer}_ (Enter / Esc)`;
+      hud.classList.remove('hidden');
+    }
+
+    function beginFrameKeyEntry(initialDigit = '') {
+      frameKeyBuffer = initialDigit;
+      clearTimeout(frameKeyTimer);
+      frameKeyTimer = setTimeout(() => {
+        frameKeyBuffer = '';
+        updateFrameBufferHUD();
+      }, 4000);
+      updateFrameBufferHUD();
+    }
+
+    function commitFrameKeyEntry() {
+      clearTimeout(frameKeyTimer);
+      if (!frameKeyBuffer) return;
+      const target = Math.max(1, parseInt(frameKeyBuffer, 10));
+      frameKeyBuffer = '';
+      updateFrameBufferHUD();
+      setTotalFrames(target);
+      showToast(`Total frames set to ${target}`);
+    }
+
+    function cancelFrameKeyEntry() {
+      clearTimeout(frameKeyTimer);
+      frameKeyBuffer = '';
+      updateFrameBufferHUD();
+    }
+
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') hideContextMenu();
-    });
-
-    // ==================== KEYBOARD SHORTCUTS ====================
-    window.addEventListener('keydown', (e) => {
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
       const mod = e.ctrlKey || e.metaKey;
 
-      // Undo / Redo drawing strokes
+      if (frameKeyBuffer !== '') {
+        if (/^[0-9]$/.test(e.key)) {
+          e.preventDefault();
+          beginFrameKeyEntry(frameKeyBuffer + e.key);
+          return;
+        }
+        if (e.key === 'Backspace') {
+          e.preventDefault();
+          frameKeyBuffer = frameKeyBuffer.slice(0, -1);
+          updateFrameBufferHUD();
+          return;
+        }
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          commitFrameKeyEntry();
+          return;
+        }
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          cancelFrameKeyEntry();
+          return;
+        }
+      }
+
+      if (!mod && (e.key === 'f' || e.key === 'F')) {
+        e.preventDefault();
+        beginFrameKeyEntry('');
+        return;
+      }
+
       if (mod && e.key.toLowerCase() === 'z') {
         e.preventDefault();
         if (e.shiftKey) redoCelStroke();
@@ -2708,7 +2780,6 @@
       else if (e.key === '.' || e.key === 'ArrowRight') stepFrame(1);
     });
 
-    // ==================== AUTH & CLOUD SESSION ====================
     const USERS_STORAGE_KEY = 'animforge_accounts_v1';
     const SESSION_STORAGE_KEY = 'animforge_active_session_v1';
 
@@ -2778,6 +2849,7 @@
 
       initDemoProject();
       fitStageCanvas();
+      syncTotalInputWidth();
       renderLayers();
       renderInspector();
       renderTimeline();
@@ -3001,6 +3073,7 @@
       state.celRedoStack = [];
 
       updateActiveProjectLabel();
+      syncTotalInputWidth();
       renderLayers();
       renderInspector();
       renderTimeline();
@@ -3184,7 +3257,6 @@
 
     window.addEventListener('resize', fitStageCanvas);
 
-    // ==================== PROCREATE-STYLE COLOR WHEEL ====================
     const colorWheelState = {
       hue: 199,
       sat: 0.78,
@@ -3247,7 +3319,6 @@
 
       wctx.clearRect(0, 0, size, size);
 
-      // Outer Hue Ring
       for (let deg = 0; deg < 360; deg += 1) {
         const a0 = ((deg - 0.8) * Math.PI) / 180;
         const a1 = ((deg + 0.8) * Math.PI) / 180;
@@ -3260,7 +3331,6 @@
         wctx.fill();
       }
 
-      // Inner SV Disc (approximated with radial hue tint + white-to-transparent & black overlay)
       const discR = innerR - 6;
       wctx.save();
       wctx.beginPath();
@@ -3274,14 +3344,12 @@
       wctx.fillStyle = radGrad;
       wctx.fillRect(cx - discR, cy - discR, discR * 2, discR * 2);
 
-      // Value (brightness) shading
       if (colorWheelState.val < 1) {
         wctx.fillStyle = `rgba(0,0,0,${1 - colorWheelState.val})`;
         wctx.fillRect(cx - discR, cy - discR, discR * 2, discR * 2);
       }
       wctx.restore();
 
-      // Hue ring cursor
       const hueRad = (colorWheelState.hue * Math.PI) / 180;
       const ringMidR = (outerR + innerR) / 2;
       const hx = cx + Math.cos(hueRad) * ringMidR;
@@ -3292,7 +3360,6 @@
       wctx.strokeStyle = '#ffffff';
       wctx.stroke();
 
-      // SV disc cursor
       const sx = cx + Math.cos(hueRad) * (colorWheelState.sat * discR);
       const sy = cy + Math.sin(hueRad) * (colorWheelState.sat * discR);
       wctx.beginPath();
@@ -3301,7 +3368,6 @@
       wctx.strokeStyle = colorWheelState.val > 0.55 ? '#0f172a' : '#ffffff';
       wctx.stroke();
 
-      // Sync UI readouts
       const [r, g, b] = hsvToRgb(colorWheelState.hue, colorWheelState.sat, colorWheelState.val);
       const hex = rgbToHex(r, g, b);
       state.brushColor = hex;
@@ -3410,7 +3476,38 @@
       }
     });
 
+    function wireTimelineTotalInput() {
+      const totalInputEl = document.getElementById('timeline-total-input');
+      if (!totalInputEl) return;
+      const commitTotalInput = () => {
+        const raw = totalInputEl.value.trim();
+        if (!raw) {
+          totalInputEl.value = String(getTotalFrames());
+          syncTotalInputWidth();
+          return;
+        }
+        setTotalFrames(raw);
+      };
+      syncTotalInputWidth();
+      totalInputEl.addEventListener('input', syncTotalInputWidth);
+      totalInputEl.addEventListener('focus', () => totalInputEl.select());
+      totalInputEl.addEventListener('blur', commitTotalInput);
+      totalInputEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          commitTotalInput();
+          totalInputEl.blur();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          totalInputEl.value = String(getTotalFrames());
+          syncTotalInputWidth();
+          totalInputEl.blur();
+        }
+      });
+    }
+
     window.onload = () => {
+      wireTimelineTotalInput();
       initDemoProject();
       fitStageCanvas();
       renderLayers();
