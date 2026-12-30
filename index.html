@@ -837,7 +837,7 @@
     }
 
     function addFrameAt(frame = state.currentFrame) {
-      const at = Math.max(1, Math.min(getTotalFrames() + 1, Math.round(frame)));
+      const at = Math.max(1, Math.min(getTotalFrames() + 1, Math.round(frame) + 1));
       const nextTotal = getTotalFrames() + 1;
 
       state.layers.forEach((layer) => {
@@ -868,7 +868,7 @@
       renderInspector();
       syncCelStretchToCurrentFrame();
       renderStage();
-      showToast(`Inserted frame at F${at} (Total: ${nextTotal})`);
+      showToast(`Inserted frame after F${at - 1} → now on F${at} (Total: ${nextTotal})`);
     }
 
     function removeFrameAt(frame = state.currentFrame) {
